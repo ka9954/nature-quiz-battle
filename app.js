@@ -9,17 +9,13 @@ const SPRITES = {
           <stop offset="100%" stop-color="#1e3a8a"/>
         </radialGradient>
       </defs>
-      <!-- 磁力小角 -->
       <path d="M25 32 L18 14 L34 24 Z" fill="#ef4444"/>
       <path d="M75 32 L82 14 L66 24 Z" fill="#3b82f6"/>
-      <!-- 水滴身體 -->
       <path d="M50 12 C50 12 82 46 82 66 C82 84 68 94 50 94 C32 94 18 84 18 66 C18 46 50 12 50 12 Z" fill="url(#waterGrad)" stroke="#7dd3fc" stroke-width="2.5"/>
-      <!-- 可愛大眼睛 -->
       <circle cx="38" cy="62" r="7" fill="#0f172a"/>
       <circle cx="62" cy="62" r="7" fill="#0f172a"/>
       <circle cx="40" cy="60" r="2.5" fill="#fff"/>
       <circle cx="64" cy="60" r="2.5" fill="#fff"/>
-      <!-- 閃電腮紅與微笑 -->
       <ellipse cx="30" cy="70" rx="4" ry="2.5" fill="#38bdf8" opacity="0.8"/>
       <ellipse cx="70" cy="70" rx="4" ry="2.5" fill="#38bdf8" opacity="0.8"/>
       <path d="M44 72 Q50 78 56 72" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -34,14 +30,11 @@ const SPRITES = {
           <stop offset="100%" stop-color="#b91c1c"/>
         </radialGradient>
       </defs>
-      <!-- 陽光火焰皇冠 -->
       <path d="M50 8 L60 26 L78 18 L72 38 L88 48 L76 62 C78 82 65 94 50 94 C35 94 22 82 24 62 L12 48 L28 38 L22 18 L40 26 Z" fill="url(#fireGrad)" stroke="#fde047" stroke-width="2.5"/>
-      <!-- 可愛大眼睛 -->
       <circle cx="38" cy="62" r="7" fill="#0f172a"/>
       <circle cx="62" cy="62" r="7" fill="#0f172a"/>
       <circle cx="40" cy="60" r="2.5" fill="#fff"/>
       <circle cx="64" cy="60" r="2.5" fill="#fff"/>
-      <!-- 腮紅與元氣笑臉 -->
       <ellipse cx="29" cy="70" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.85"/>
       <ellipse cx="71" cy="70" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.85"/>
       <path d="M43 72 Q50 79 57 72" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -96,7 +89,6 @@ class SoundFX {
   }
 
   parry() {
-    // 叮！金屬護盾彈反高音和弦
     this.playTone(1046.5, "sine", 0.15, 0, 0.2);
     this.playTone(1318.5, "triangle", 0.2, 0.06, 0.2);
     this.playTone(1567.98, "sine", 0.3, 0.12, 0.2);
@@ -115,10 +107,29 @@ class SoundFX {
 
 const sfx = new SoundFX();
 
+// ================= 自動偵測 questions.js 題庫陣列 =================
+function getQuestionBank() {
+  if (typeof QUESTION_BANK !== "undefined" && Array.isArray(QUESTION_BANK)) return QUESTION_BANK;
+  if (typeof QUESTIONS !== "undefined" && Array.isArray(QUESTIONS)) return QUESTIONS;
+  if (typeof questions !== "undefined" && Array.isArray(questions)) return questions;
+  if (typeof quizData !== "undefined" && Array.isArray(quizData)) return quizData;
+  if (typeof window.QUESTIONS !== "undefined" && Array.isArray(window.QUESTIONS)) return window.QUESTIONS;
+  if (typeof window.questions !== "undefined" && Array.isArray(window.questions)) return window.questions;
+
+  // 若用了其他全域變數名稱，自動掃描 window 裡的題庫陣列
+  for (const key of Object.keys(window)) {
+    const val = window[key];
+    if (Array.isArray(val) && val.length > 0 && val[0] && typeof val[0] === "object" && (val[0].question || val[0].q || val[0].title)) {
+      return val;
+    }
+  }
+  return [];
+}
+
 // ================= 遊戲狀態與核心參數 =================
-const PARRY_WINDOW_MS = 2500; // 2.5 秒防禦窗口
+const PARRY_WINDOW_MS = 2500;
 const BASE_DAMAGE = 20;
-const PARRY_COUNTER_DAMAGE = 10; // 彈反反傷 10 點
+const PARRY_COUNTER_DAMAGE = 10;
 
 const state = {
   maxHp: 200,
@@ -128,20 +139,17 @@ const state = {
     blue: { hp: 200, combo: 0, locked: false, currentQ: null },
     red: { hp: 200, combo: 0, locked: false, currentQ: null }
   },
-  // 待結算的攻擊：{ attacker: 'blue'|'red', defender: 'blue'|'red', damage: number, timerId: number, rafId: number, startTime: number }
   pendingAttack: null,
   usedIndices: { blue: [], red: [] }
 };
 
 // ================= 初始化與事件綁定 =================
 document.addEventListener("DOMContentLoaded", () => {
-  // 渲染精靈預覽與舞台精靈
   document.getElementById("preview-blue").innerHTML = SPRITES.blue;
   document.getElementById("preview-red").innerHTML = SPRITES.red;
   document.getElementById("sprite-blue").innerHTML = SPRITES.blue;
   document.getElementById("sprite-red").innerHTML = SPRITES.red;
 
-  // 血量選擇按鈕
   document.querySelectorAll("#hp-options .pill-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       sfx.init();
@@ -151,11 +159,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 開始模式按鈕
   document.getElementById("start-board-mode").addEventListener("click", () => startGame(false));
   document.getElementById("start-ipad-mode").addEventListener("click", () => startGame(true));
 
-  // 頂部音效與回大廳按鈕
   const btnSound = document.getElementById("btn-sound");
   btnSound.addEventListener("click", () => {
     sfx.enabled = !sfx.enabled;
@@ -202,36 +208,48 @@ function startGame(isIpadMode) {
   switchScreen("battle-screen");
 }
 
-// ================= 題庫抽題與渲染 =================
+// ================= 題庫抽題與渲染（相容各種欄位格式） =================
 function getRandomQuestion(team) {
-  if (typeof QUESTIONS === "undefined" || !QUESTIONS.length) {
-    return { unit: "範例單元", q: "水在常溫下是什麼狀態？", options: ["固態", "液態", "氣態", "電漿態"], answer: 1 };
+  const bank = getQuestionBank();
+  if (!bank.length) {
+    return { unit: "題庫未載入", question: "請確認 questions.js 檔案是否在同一資料夾", options: ["確認 A", "確認 B", "確認 C", "確認 D"], answer: 0 };
   }
-  if (state.usedIndices[team].length >= QUESTIONS.length) {
+  if (state.usedIndices[team].length >= bank.length) {
     state.usedIndices[team] = [];
   }
   let idx;
   do {
-    idx = Math.floor(Math.random() * QUESTIONS.length);
+    idx = Math.floor(Math.random() * bank.length);
   } while (state.usedIndices[team].includes(idx));
 
   state.usedIndices[team].push(idx);
-  return QUESTIONS[idx];
+  return bank[idx];
 }
 
 function loadNextQuestion(team) {
   if (!state.isPlaying) return;
-  const qObj = getRandomQuestion(team);
-  state.players[team].currentQ = qObj;
+  const rawQ = getRandomQuestion(team);
 
-  document.getElementById(`q-unit-${team}`).textContent = `📘 ${qObj.unit || "自然科學"}`;
-  document.getElementById(`q-text-${team}`).textContent = qObj.q;
+  // 相容不同欄位名稱：unit/category, question/q/title, options/choices, answer/ans/correct
+  const unitText = rawQ.unit || rawQ.category || rawQ.chapter || "康軒三年級自然";
+  const questionText = rawQ.question || rawQ.q || rawQ.title || "";
+  const optionsList = rawQ.options || rawQ.choices || [];
+  const answerVal = rawQ.answer !== undefined ? rawQ.answer : (rawQ.ans !== undefined ? rawQ.ans : rawQ.correct);
+
+  state.players[team].currentQ = {
+    unit: unitText,
+    question: questionText,
+    options: optionsList,
+    answer: answerVal
+  };
+
+  document.getElementById(`q-unit-${team}`).textContent = `📘 ${unitText}`;
+  document.getElementById(`q-text-${team}`).textContent = questionText;
 
   const grid = document.getElementById(`options-${team}`);
   grid.innerHTML = "";
 
-  // 支援 answer 為索引數字 (0~3) 或直接為正確選項文字
-  qObj.options.forEach((optText, index) => {
+  optionsList.forEach((optText, index) => {
     const btn = document.createElement("button");
     btn.className = "opt-btn";
     btn.textContent = optText;
@@ -251,10 +269,9 @@ function handleAnswer(team, selectedIndex, selectedText, btnElement) {
   const isCorrect =
     typeof qObj.answer === "number"
       ? selectedIndex === qObj.answer
-      : selectedText === qObj.answer;
+      : String(selectedText).trim() === String(qObj.answer).trim();
 
   if (!isCorrect) {
-    // 答錯：扣連擊、進入 1.5 秒防盲猜冷卻
     sfx.wrong();
     btnElement.classList.add("wrong-flash");
     state.players[team].combo = 0;
@@ -263,19 +280,17 @@ function handleAnswer(team, selectedIndex, selectedText, btnElement) {
     return;
   }
 
-  // 答對了！
   btnElement.classList.add("correct-flash");
   const opponent = team === "blue" ? "red" : "blue";
 
-  // 【情況 A】目前對方正在攻擊我（我在 2.5 秒防禦窗口內答對！）=> 觸發「元素護盾彈反」！
+  // 情況 A：在 2.5 秒防禦窗口內答對 => 觸發「元素護盾彈反」！
   if (state.pendingAttack && state.pendingAttack.defender === team) {
     executeParryCounter(team, opponent);
     setTimeout(() => loadNextQuestion(team), 250);
     return;
   }
 
-  // 【情況 B】我方主動發動攻擊！
-  // 若我方原本有一波未結算攻擊，先立刻結算那波傷害
+  // 情況 B：我方主動發動攻擊！
   if (state.pendingAttack && state.pendingAttack.attacker === team) {
     resolvePendingDamage();
   }
@@ -286,13 +301,11 @@ function handleAnswer(team, selectedIndex, selectedText, btnElement) {
   const bonus = state.players[team].combo >= 3 ? 5 : 0;
   const damage = BASE_DAMAGE + bonus;
 
-  // 播放攻擊動畫與音效
   sfx.attack();
   playFighterAnim(team, `anim-attack-${team}`);
   fireProjectile(`fire-${team}`);
   showFloatingText(team, bonus > 0 ? `連擊蓄力！(${damage})` : `出招！(2.5秒防禦窗)`);
 
-  // 開啟給對手的 2.5 秒防禦窗口
   startDefenseWindow(team, opponent, damage);
 
   setTimeout(() => loadNextQuestion(team), 250);
@@ -336,7 +349,6 @@ function clearPendingAttack() {
   state.pendingAttack = null;
 }
 
-// 2.5 秒內沒防禦住 -> 正式扣血
 function resolvePendingDamage() {
   if (!state.pendingAttack) return;
   const { defender, damage } = state.pendingAttack;
@@ -348,7 +360,6 @@ function resolvePendingDamage() {
   applyDamage(defender, damage);
 }
 
-// 2.5 秒內答對 -> 護盾彈反！抵銷傷害並反彈 10 點給原攻擊方
 function executeParryCounter(defender, attacker) {
   clearPendingAttack();
 
@@ -356,7 +367,6 @@ function executeParryCounter(defender, attacker) {
   playFighterAnim(defender, "anim-parry");
   showFloatingText(defender, "🛡️ 完美彈反！");
 
-  // 發射金色反彈光束打向原攻擊者
   fireProjectile(defender === "blue" ? "parry-to-red" : "parry-to-blue");
 
   setTimeout(() => {
@@ -408,7 +418,7 @@ function triggerCooldown(team, ms) {
 function playFighterAnim(team, animClass) {
   const el = document.getElementById(`fighter-${team}`);
   el.classList.remove("anim-attack-blue", "anim-attack-red", "anim-hit", "anim-parry");
-  void el.offsetWidth; // 強制重繪以重新觸發動畫
+  void el.offsetWidth;
   el.classList.add(animClass);
 }
 
