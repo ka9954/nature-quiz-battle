@@ -42,11 +42,12 @@ const SPRITES = {
   `
 };
 
-// ================= 內建網頁合成器音效 =================
+// ================= 內建網頁合成器音效（含 iOS Safari 強制解鎖） =================
 class SoundFX {
   constructor() {
     this.enabled = true;
     this.ctx = null;
+    this.unlocked = false;
   }
 
   init() {
@@ -54,12 +55,24 @@ class SoundFX {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) this.ctx = new AudioCtx();
     }
-    if (this.ctx && this.ctx.state === "suspended") {
+    if (!this.ctx) return;
+
+    if (this.ctx.state === "suspended") {
       this.ctx.resume();
+    }
+
+    // iOS Safari 專用的靜音緩衝區解鎖
+    if (!this.unlocked) {
+      const buffer = this.ctx.createBuffer(1, 1, 22050);
+      const source = this.ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(this.ctx.destination);
+      source.start(0);
+      this.unlocked = true;
     }
   }
 
-  playTone(freq, type, duration, delay = 0, vol = 0.15) {
+  playTone(freq, type, duration, delay = 0, vol = 0.25) {
     if (!this.enabled) return;
     this.init();
     if (!this.ctx) return;
@@ -79,29 +92,29 @@ class SoundFX {
   }
 
   attack() {
-    this.playTone(523.25, "triangle", 0.12, 0);
-    this.playTone(783.99, "sine", 0.18, 0.08);
+    this.playTone(523.25, "triangle", 0.14, 0);
+    this.playTone(783.99, "sine", 0.2, 0.08);
   }
 
   hit() {
-    this.playTone(150, "sawtooth", 0.22, 0, 0.18);
-    this.playTone(95, "square", 0.25, 0.08, 0.15);
+    this.playTone(150, "sawtooth", 0.24, 0, 0.28);
+    this.playTone(95, "square", 0.26, 0.08, 0.22);
   }
 
   parry() {
-    this.playTone(1046.5, "sine", 0.15, 0, 0.2);
-    this.playTone(1318.5, "triangle", 0.2, 0.06, 0.2);
-    this.playTone(1567.98, "sine", 0.3, 0.12, 0.2);
+    this.playTone(1046.5, "sine", 0.16, 0, 0.28);
+    this.playTone(1318.5, "triangle", 0.22, 0.06, 0.28);
+    this.playTone(1567.98, "sine", 0.32, 0.12, 0.28);
   }
 
   wrong() {
-    this.playTone(220, "sawtooth", 0.15, 0, 0.12);
-    this.playTone(185, "sawtooth", 0.22, 0.12, 0.12);
+    this.playTone(220, "sawtooth", 0.16, 0, 0.2);
+    this.playTone(185, "sawtooth", 0.24, 0.12, 0.2);
   }
 
   win() {
     const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, i) => this.playTone(n, "triangle", 0.25, i * 0.12, 0.18));
+    notes.forEach((n, i) => this.playTone(n, "triangle", 0.28, i * 0.12, 0.25));
   }
 }
 
@@ -109,14 +122,12 @@ const sfx = new SoundFX();
 
 // ================= 自動偵測 questions.js 題庫陣列 =================
 function getQuestionBank() {
+  if (typeof window.QUESTIONS !== "undefined" && Array.isArray(window.QUESTIONS)) return window.QUESTIONS;
   if (typeof QUESTION_BANK !== "undefined" && Array.isArray(QUESTION_BANK)) return QUESTION_BANK;
   if (typeof QUESTIONS !== "undefined" && Array.isArray(QUESTIONS)) return QUESTIONS;
   if (typeof questions !== "undefined" && Array.isArray(questions)) return questions;
   if (typeof quizData !== "undefined" && Array.isArray(quizData)) return quizData;
-  if (typeof window.QUESTIONS !== "undefined" && Array.isArray(window.QUESTIONS)) return window.QUESTIONS;
-  if (typeof window.questions !== "undefined" && Array.isArray(window.questions)) return window.questions;
 
-  // 若用了其他全域變數名稱，自動掃描 window 裡的題庫陣列
   for (const key of Object.keys(window)) {
     const val = window[key];
     if (Array.isArray(val) && val.length > 0 && val[0] && typeof val[0] === "object" && (val[0].question || val[0].q || val[0].title)) {
@@ -149,6 +160,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("preview-red").innerHTML = SPRITES.red;
   document.getElementById("sprite-blue").innerHTML = SPRITES.blue;
   document.getElementById("sprite-red").innerHTML = SPRITES.red;
+
+  // 任何首次觸控立即解鎖 iOS 音效引擎
+  document.addEventListener("touchstart", () => sfx.init(), { once: true });
+  document.addEventListener("pointerdown", () => sfx.init(), { once: true });
 
   document.querySelectorAll("#hp-options .pill-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -208,11 +223,11 @@ function startGame(isIpadMode) {
   switchScreen("battle-screen");
 }
 
-// ================= 題庫抽題與渲染（相容各種欄位格式） =================
+// ================= 題庫抽題與渲染 =================
 function getRandomQuestion(team) {
   const bank = getQuestionBank();
   if (!bank.length) {
-    return { unit: "題庫未載入", question: "請確認 questions.js 檔案是否在同一資料夾", options: ["確認 A", "確認 B", "確認 C", "確認 D"], answer: 0 };
+    return { unit: "題庫未載入", question: "請將 questions.js 開頭改為 window.QUESTIONS = [", options: ["確認 A", "確認 B", "確認 C", "確認 D"], answer: 0 };
   }
   if (state.usedIndices[team].length >= bank.length) {
     state.usedIndices[team] = [];
@@ -230,7 +245,6 @@ function loadNextQuestion(team) {
   if (!state.isPlaying) return;
   const rawQ = getRandomQuestion(team);
 
-  // 相容不同欄位名稱：unit/category, question/q/title, options/choices, answer/ans/correct
   const unitText = rawQ.unit || rawQ.category || rawQ.chapter || "康軒三年級自然";
   const questionText = rawQ.question || rawQ.q || rawQ.title || "";
   const optionsList = rawQ.options || rawQ.choices || [];
@@ -283,14 +297,12 @@ function handleAnswer(team, selectedIndex, selectedText, btnElement) {
   btnElement.classList.add("correct-flash");
   const opponent = team === "blue" ? "red" : "blue";
 
-  // 情況 A：在 2.5 秒防禦窗口內答對 => 觸發「元素護盾彈反」！
   if (state.pendingAttack && state.pendingAttack.defender === team) {
     executeParryCounter(team, opponent);
     setTimeout(() => loadNextQuestion(team), 250);
     return;
   }
 
-  // 情況 B：我方主動發動攻擊！
   if (state.pendingAttack && state.pendingAttack.attacker === team) {
     resolvePendingDamage();
   }
