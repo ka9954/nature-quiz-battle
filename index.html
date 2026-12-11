@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>自然擂台賽｜三年級康軒版知識快打對戰</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 1. 開始大廳畫面 -->
+  <main id="screen-lobby" class="screen active">
+    <div class="lobby-card">
+      <div class="badge">三年級康軒版自然課</div>
+      <h1>⚡ 自然擂台賽 ⚡</h1>
+      <p class="subtitle">選好對戰模式，答對自然科學題目發動能量攻擊！</p>
+
+      <div class="player-setup">
+        <div class="input-group">
+          <label for="p1-name">🔵 藍隊代號 / 組別</label>
+          <input type="text" id="p1-name" maxlength="10" value="藍隊第1組" placeholder="請勿輸入真實全名" />
+        </div>
+        <div class="input-group">
+          <label for="p2-name">🔴 紅隊代號 / 組別</label>
+          <input type="text" id="p2-name" maxlength="10" value="紅隊第2組" placeholder="請勿輸入真實全名" />
+        </div>
+      </div>
+      <p class="privacy-hint">💡 保護個資提醒：請輸入組別或座號（例如：301第1組），請勿輸入真實全名。</p>
+
+      <div class="mode-buttons">
+        <button class="btn-mode btn-screen" onclick="startGame('side-by-side')">
+          <span class="mode-icon">🖥️</span>
+          <span class="mode-title">教室大螢幕模式</span>
+          <span class="mode-desc">左右並排搶答，適合投影與白板觸控</span>
+        </button>
+        <button class="btn-mode btn-ipad" onclick="startGame('face-to-face')">
+          <span class="mode-icon">📱</span>
+          <span class="mode-title">iPad 同桌面對面</span>
+          <span class="mode-desc">紅隊畫面自動倒轉 180°，兩人對坐不遮擋</span>
+        </button>
+      </div>
+
+      <button class="btn-secondary" onclick="openLeaderboard()">🏆 查看本機榮譽排行榜</button>
+    </div>
+
+    <footer class="credits-footer">
+      <p>
+        致謝與授權說明：本作品功能構想與快打對戰機制參考自
+        <strong>阿凱老師 #118 石門國小資訊科技駕駛艙：答題快打對戰遊戲</strong>
+        （<a href="https://cagoooo.github.io/Akai/tool/118/" target="_blank" rel="noopener">工具介紹頁</a> ｜
+        <a href="https://github.com/cagoooo/smes-it-quiz-battle" target="_blank" rel="noopener">原始碼</a>），並針對國小自然教學重新設計撰寫。
+      </p>
+    </footer>
+  </main>
+
+  <!-- 2. 對戰擂台畫面 -->
+  <main id="screen-battle" class="screen">
+    <!-- 紅隊區塊 (P2) -->
+    <section id="zone-p2" class="player-zone p2-zone">
+      <div class="hud">
+        <div class="player-info">
+          <span class="player-tag">🔴 紅隊</span>
+          <span id="hud-p2-name" class="player-name">紅隊</span>
+          <span id="p2-combo" class="combo-badge hidden">連擊 x2!</span>
+        </div>
+        <div class="hp-bar-wrap">
+          <div id="p2-hp-fill" class="hp-fill p2-fill" style="width: 100%;"></div>
+          <span id="p2-hp-text" class="hp-text">100 / 100</span>
+        </div>
+      </div>
+
+      <div class="question-box">
+        <span id="p2-unit" class="unit-tag">單元</span>
+        <p id="p2-question" class="question-text">題目載入中...</p>
+      </div>
+
+      <div id="p2-options" class="options-grid"></div>
+      <div id="p2-feedback" class="feedback-overlay hidden"></div>
+    </section>
+
+    <!-- 中央控制列 -->
+    <div class="center-divider">
+      <span class="vs-badge">VS</span>
+      <button class="btn-exit" onclick="confirmExit()">結束返回</button>
+    </div>
+
+    <!-- 藍隊區塊 (P1) -->
+    <section id="zone-p1" class="player-zone p1-zone">
+      <div class="hud">
+        <div class="player-info">
+          <span class="player-tag">🔵 藍隊</span>
+          <span id="hud-p1-name" class="player-name">藍隊</span>
+          <span id="p1-combo" class="combo-badge hidden">連擊 x2!</span>
+        </div>
+        <div class="hp-bar-wrap">
+          <div id="p1-hp-fill" class="hp-fill p1-fill" style="width: 100%;"></div>
+          <span id="p1-hp-text" class="hp-text">100 / 100</span>
+        </div>
+      </div>
+
+      <div class="question-box">
+        <span id="p1-unit" class="unit-tag">單元</span>
+        <p id="p1-question" class="question-text">題目載入中...</p>
+      </div>
+
+      <div id="p1-options" class="options-grid"></div>
+      <div id="p1-feedback" class="feedback-overlay hidden"></div>
+    </section>
+  </main>
+
+  <!-- 3. 勝利結算與排行榜彈窗 -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div id="result-section">
+        <div class="trophy-icon">🏆</div>
+        <h2 id="winner-title">藍隊獲勝！</h2>
+        <p id="winner-stats" class="winner-stats">剩餘血量 80 ｜ 最高連擊 3 題</p>
+      </div>
+
+      <div class="leaderboard-box">
+        <h3>🏅 本機榮譽排行榜（前 8 名）</h3>
+        <ul id="leaderboard-list" class="leaderboard-list"></ul>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="restartSameMode()">🔄 再戰一局</button>
+        <button class="btn-secondary" onclick="backToLobby()">🏠 回到大廳</button>
+        <button class="btn-danger-outline" onclick="clearLeaderboard()">🗑️ 清除紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
