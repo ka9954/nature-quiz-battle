@@ -27,7 +27,7 @@ const BUILTIN_QUESTIONS = [
   { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "如果空氣受到汙染、品質變差，會帶來什麼影響？", options: ["會影響動物和植物的生存與健康", "對生物完全沒有任何影響", "會讓風車轉得更快", "會讓氣球變得更有彈性"], answer: 0 }
 ];
 
-// ================= 元素小精靈 SVG 圖庫 =================
+// ================= 元素小精靈 SVG 圖庫（含一般火精靈與戴皇冠火精靈王） =================
 const SPRITES = {
   blue: `
     <svg viewBox="0 0 100 100" width="100%" height="100%">
@@ -67,6 +67,30 @@ const SPRITES = {
       <ellipse cx="29" cy="70" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.85"/>
       <ellipse cx="71" cy="70" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.85"/>
       <path d="M43 72 Q50 79 57 72" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+  `,
+  redBoss: `
+    <svg viewBox="0 0 100 100" width="100%" height="100%">
+      <defs>
+        <radialGradient id="fireBossGrad" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="45%" stop-color="#ef4444"/>
+          <stop offset="100%" stop-color="#7f1d1d"/>
+        </radialGradient>
+      </defs>
+      <!-- 火焰身軀 -->
+      <path d="M50 16 L60 32 L78 24 L72 42 L88 52 L76 66 C78 84 65 95 50 95 C35 95 22 84 24 66 L12 52 L28 42 L22 24 L40 32 Z" fill="url(#fireBossGrad)" stroke="#facc15" stroke-width="2.5"/>
+      <!-- 金色魔王皇冠 -->
+      <path d="M32 22 L36 8 L44 17 L50 5 L56 17 L64 8 L68 22 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="50" cy="14" r="2" fill="#ef4444"/>
+      <!-- 銳利眼神 -->
+      <circle cx="38" cy="64" r="7" fill="#0f172a"/>
+      <circle cx="62" cy="64" r="7" fill="#0f172a"/>
+      <circle cx="40" cy="62" r="2.5" fill="#fde047"/>
+      <circle cx="64" cy="62" r="2.5" fill="#fde047"/>
+      <path d="M31 55 L45 59" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/>
+      <path d="M69 55 L55 59" stroke="#7f1d1d" stroke-width="3" stroke-linecap="round"/>
+      <path d="M42 76 Q50 71 58 76" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
     </svg>
   `
 };
@@ -201,7 +225,7 @@ const PARRY_COUNTER_DAMAGE = 10;
 const state = {
   maxHp: 200,
   selectedUnit: "ALL",
-  gameMode: "board",
+  gameMode: "board", // "board" | "ipad" | "solo-easy" | "solo-boss"
   isPlaying: false,
   isPaused: false,
   homeConfirmTimer: null,
@@ -214,6 +238,10 @@ const state = {
   pendingAttack: null,
   usedIndices: { blue: [], red: [] }
 };
+
+function isSoloMode() {
+  return state.gameMode === "solo-easy" || state.gameMode === "solo-boss";
+}
 
 function bindTap(el, handler) {
   if (!el) return;
@@ -266,7 +294,8 @@ function initApp() {
 
   bindTap(document.getElementById("start-board-mode"), () => startGame("board"));
   bindTap(document.getElementById("start-ipad-mode"), () => startGame("ipad"));
-  bindTap(document.getElementById("start-solo-mode"), () => startGame("solo"));
+  bindTap(document.getElementById("start-solo-easy"), () => startGame("solo-easy"));
+  bindTap(document.getElementById("start-solo-boss"), () => startGame("solo-boss"));
 
   const btnSound = document.getElementById("btn-sound");
   bindTap(btnSound, () => {
@@ -384,10 +413,20 @@ function startGame(mode) {
   const container = document.getElementById("players-container");
   container.classList.toggle("ipad-mode", mode === "ipad");
 
+  // 依據模式設定紅隊名稱與精靈外觀（火精靈王戴金色皇冠）
   const redTitle = document.getElementById("red-team-title");
-  redTitle.innerHTML = mode === "solo"
-    ? `🤖 電腦火精靈 <span class="combo-tag" id="combo-red"></span>`
-    : `🔴 陽光火精靈 <span class="combo-tag" id="combo-red"></span>`;
+  const redSpriteEl = document.getElementById("sprite-red");
+
+  if (mode === "solo-easy") {
+    redTitle.innerHTML = `🔥 小火精靈 (10秒) <span class="combo-tag" id="combo-red"></span>`;
+    redSpriteEl.innerHTML = SPRITES.red;
+  } else if (mode === "solo-boss") {
+    redTitle.innerHTML = `👑 火精靈王 (6秒) <span class="combo-tag" id="combo-red"></span>`;
+    redSpriteEl.innerHTML = SPRITES.redBoss;
+  } else {
+    redTitle.innerHTML = `🔴 陽光火精靈 <span class="combo-tag" id="combo-red"></span>`;
+    redSpriteEl.innerHTML = SPRITES.red;
+  }
 
   ["blue", "red"].forEach((team) => {
     state.players[team] = { hp: state.maxHp, combo: 0, locked: false, currentQ: null };
@@ -402,22 +441,26 @@ function startGame(mode) {
     loadNextQuestion(team);
   });
 
-  if (mode === "solo") {
+  // 單人模式排程：小火精靈 10 秒 (80% 準確率)、火精靈王 6 秒 (95% 準確率)
+  if (isSoloMode()) {
+    const intervalMs = mode === "solo-boss" ? 6000 : 10000;
+    const accuracy = mode === "solo-boss" ? 0.95 : 0.80;
+
     state.botTimer = setInterval(() => {
       if (!state.isPlaying || state.isPaused || state.players.red.locked) return;
-      triggerBotAction();
-    }, 10500);
+      triggerBotAction(accuracy);
+    }, intervalMs);
   }
 
   switchScreen("battle-screen");
-  sfx.startBgm(250);
+  sfx.startBgm(mode === "solo-boss" ? 210 : 250);
 }
 
-function triggerBotAction() {
+function triggerBotAction(accuracy) {
   const qObj = state.players.red.currentQ;
   if (!qObj) return;
   const btns = document.querySelectorAll("#options-red .opt-btn");
-  const isBotCorrect = Math.random() < 0.8;
+  const isBotCorrect = Math.random() < accuracy;
 
   const targetIdx = isBotCorrect
     ? qObj.shuffledOptions.findIndex((o) => o.isCorrect)
@@ -487,7 +530,7 @@ function loadNextQuestion(team) {
     btn.className = "opt-btn";
     btn.textContent = optObj.text;
     bindTap(btn, () => {
-      if (state.gameMode === "solo" && team === "red") return;
+      if (isSoloMode() && team === "red") return;
       handleAnswer(team, index, optObj.text, btn);
     });
     grid.appendChild(btn);
@@ -508,8 +551,9 @@ function handleAnswer(team, selectedIndex, selectedText, btnElement) {
     updateComboUI(team);
 
     if (!state.wrongLogs.some((item) => item.question === qObj.question)) {
+      const botName = state.gameMode === "solo-boss" ? "👑火精靈王" : "🔥小火精靈";
       state.wrongLogs.push({
-        teamLabel: team === "blue" ? "🔵藍隊" : (state.gameMode === "solo" ? "🤖電腦" : "🔴紅隊"),
+        teamLabel: team === "blue" ? "🔵藍隊" : (isSoloMode() ? botName : "🔴紅隊"),
         question: qObj.question,
         correctAnswer: qObj.correctText
       });
@@ -704,10 +748,18 @@ function endGame(winnerTeam) {
 
   const titleEl = document.getElementById("winner-title");
   if (winnerTeam === "blue") {
-    titleEl.textContent = "🔵 磁力水精靈 獲勝！";
+    titleEl.textContent = state.gameMode === "solo-boss"
+      ? "🏆 傳說誕生！擊敗了火精靈王！"
+      : "🔵 磁力水精靈 獲勝！";
     titleEl.style.color = "#38bdf8";
   } else {
-    titleEl.textContent = state.gameMode === "solo" ? "🤖 電腦火精靈 獲勝！" : "🔴 陽光火精靈 獲勝！";
+    if (state.gameMode === "solo-boss") {
+      titleEl.textContent = "👑 火精靈王 獲勝！";
+    } else if (state.gameMode === "solo-easy") {
+      titleEl.textContent = "🔥 小火精靈 獲勝！";
+    } else {
+      titleEl.textContent = "🔴 陽光火精靈 獲勝！";
+    }
     titleEl.style.color = "#fb923c";
   }
 
