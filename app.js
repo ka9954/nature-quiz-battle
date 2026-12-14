@@ -51,4 +51,683 @@ const SPRITES = {
     </svg>
   `,
   red: `
-    <svg viewBox="0 0 100 100" width="1
+    <svg viewBox="0 0 100 100" width="100%" height="100%">
+      <defs>
+        <radialGradient id="fireGrad" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="50%" stop-color="#f97316"/>
+          <stop offset="100%" stop-color="#b91c1c"/>
+        </radialGradient>
+      </defs>
+      <path d="M50 8 L60 26 L78 18 L72 38 L88 48 L76 62 C78 82 65 94 50 94 C35 94 22 82 24 62 L12 48 L28 38 L22 18 L40 26 Z" fill="url(#fireGrad)" stroke="#fde047" stroke-width="2.5"/>
+      <circle cx="38" cy="62" r="7" fill="#0f172a"/>
+      <circle cx="62" cy="62" r="7" fill="#0f172a"/>
+      <circle cx="40" cy="60" r="2.5" fill="#fff"/>
+      <circle cx="64" cy="60" r="2.5" fill="#fff"/>
+      <ellipse cx="29" cy="70" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.85"/>
+      <ellipse cx="71" cy="70" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.85"/>
+      <path d="M43 72 Q50 79 57 72" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+  `
+};
+
+// ================= 內建網頁合成器音效與背景音樂 =================
+class SoundFX {
+  constructor() {
+    this.enabled = true;
+    this.ctx = null;
+    this.unlocked = false;
+    this.bgmTimer = null;
+    this.bgmStep = 0;
+    this.isBgmPlaying = false;
+    this.currentTempo = 250;
+  }
+
+  init() {
+    try {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (!this.ctx) return;
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      if (!this.unlocked) {
+        const buffer = this.ctx.createBuffer(1, 1, 22050);
+        const source = this.ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(this.ctx.destination);
+        source.start(0);
+        this.unlocked = true;
+      }
+    } catch (e) {}
+  }
+
+  playTone(freq, type, duration, delay = 0, vol = 0.25) {
+    if (!this.enabled || !freq) return;
+    this.init();
+    if (!this.ctx) return;
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(this.ctx.currentTime + delay);
+      osc.stop(this.ctx.currentTime + delay + duration);
+    } catch (e) {}
+  }
+
+  startBgm(tempo = 250) {
+    this.stopBgm();
+    this.isBgmPlaying = true;
+    this.currentTempo = tempo;
+    if (!this.enabled) return;
+    this.init();
+
+    const melody = [
+      [523.25, 130.81], [0, 0], [659.25, 130.81], [783.99, 0],
+      [659.25, 174.61], [523.25, 0], [587.33, 174.61], [659.25, 0],
+      [698.46, 196.00], [0, 0], [659.25, 196.00], [587.33, 0],
+      [523.25, 130.81], [587.33, 0], [659.25, 196.00], [0, 0]
+    ];
+
+    this.bgmTimer = setInterval(() => {
+      if (!this.enabled || !this.isBgmPlaying || state.isPaused) return;
+      const [lead, bass] = melody[this.bgmStep % melody.length];
+      if (lead > 0) this.playTone(lead, "triangle", 0.2, 0, 0.042);
+      if (bass > 0) this.playTone(bass, "sine", 0.22, 0, 0.052);
+      this.bgmStep += 1;
+    }, tempo);
+  }
+
+  setBgmFast(isFast) {
+    const targetTempo = isFast ? 185 : 250;
+    if (this.isBgmPlaying && this.currentTempo !== targetTempo) {
+      this.startBgm(targetTempo);
+    }
+  }
+
+  stopBgm() {
+    this.isBgmPlaying = false;
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+  }
+
+  attack() {
+    this.playTone(523.25, "triangle", 0.14, 0, 0.26);
+    this.playTone(783.99, "sine", 0.2, 0.08, 0.26);
+  }
+
+  hit() {
+    this.playTone(150, "sawtooth", 0.24, 0, 0.3);
+    this.playTone(95, "square", 0.26, 0.08, 0.24);
+  }
+
+  guardBreakHit() {
+    this.playTone(196, "sawtooth", 0.14, 0, 0.32);
+    this.playTone(130.81, "square", 0.28, 0.06, 0.32);
+    this.playTone(82.41, "sawtooth", 0.32, 0.12, 0.28);
+  }
+
+  parry() {
+    this.playTone(1046.5, "sine", 0.16, 0, 0.3);
+    this.playTone(1318.5, "triangle", 0.22, 0.06, 0.3);
+    this.playTone(1567.98, "sine", 0.32, 0.12, 0.3);
+  }
+
+  wrong() {
+    this.playTone(220, "sawtooth", 0.16, 0, 0.22);
+    this.playTone(185, "sawtooth", 0.24, 0.12, 0.22);
+  }
+
+  win() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, i) => this.playTone(n, "triangle", 0.28, i * 0.12, 0.28));
+  }
+}
+
+const sfx = new SoundFX();
+
+// ================= 遊戲狀態與核心參數 =================
+const PARRY_WINDOW_MS = 2500;
+const BASE_DAMAGE = 20;
+const PARRY_COUNTER_DAMAGE = 10;
+
+const state = {
+  maxHp: 200,
+  selectedUnit: "ALL",
+  gameMode: "board",
+  isPlaying: false,
+  isPaused: false,
+  homeConfirmTimer: null,
+  botTimer: null,
+  wrongLogs: [],
+  players: {
+    blue: { hp: 200, combo: 0, locked: false, currentQ: null },
+    red: { hp: 200, combo: 0, locked: false, currentQ: null }
+  },
+  pendingAttack: null,
+  usedIndices: { blue: [], red: [] }
+};
+
+function bindTap(el, handler) {
+  if (!el) return;
+  let lastTap = 0;
+  const trigger = (e) => {
+    const now = Date.now();
+    if (now - lastTap < 250) return;
+    lastTap = now;
+    handler(e);
+  };
+  el.addEventListener("click", trigger);
+  el.addEventListener("touchend", (e) => {
+    e.preventDefault();
+    trigger(e);
+  }, { passive: false });
+}
+
+function getFilteredQuestionBank() {
+  if (state.selectedUnit === "ALL") return BUILTIN_QUESTIONS;
+  const filtered = BUILTIN_QUESTIONS.filter((q) => `${q.group} ${q.unit}`.includes(state.selectedUnit));
+  return filtered.length > 0 ? filtered : BUILTIN_QUESTIONS;
+}
+
+function initApp() {
+  document.getElementById("preview-blue").innerHTML = SPRITES.blue;
+  document.getElementById("preview-red").innerHTML = SPRITES.red;
+  document.getElementById("sprite-blue").innerHTML = SPRITES.blue;
+  document.getElementById("sprite-red").innerHTML = SPRITES.red;
+
+  document.addEventListener("touchstart", () => sfx.init(), { once: true });
+  document.addEventListener("pointerdown", () => sfx.init(), { once: true });
+
+  document.querySelectorAll("#unit-filters .filter-btn").forEach((btn) => {
+    bindTap(btn, () => {
+      sfx.init();
+      document.querySelectorAll("#unit-filters .filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.selectedUnit = btn.dataset.unit;
+    });
+  });
+
+  document.querySelectorAll("#hp-options .pill-btn").forEach((btn) => {
+    bindTap(btn, () => {
+      sfx.init();
+      document.querySelectorAll("#hp-options .pill-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.maxHp = parseInt(btn.dataset.hp, 10);
+    });
+  });
+
+  bindTap(document.getElementById("start-board-mode"), () => startGame("board"));
+  bindTap(document.getElementById("start-ipad-mode"), () => startGame("ipad"));
+  bindTap(document.getElementById("start-solo-mode"), () => startGame("solo"));
+
+  const btnSound = document.getElementById("btn-sound");
+  bindTap(btnSound, () => {
+    sfx.enabled = !sfx.enabled;
+    btnSound.textContent = sfx.enabled ? "🔊 音效：開" : "🔇 音效：關";
+    if (sfx.enabled) {
+      sfx.attack();
+      if (state.isPlaying && !state.isPaused) sfx.startBgm(sfx.currentTempo);
+    } else {
+      sfx.stopBgm();
+    }
+  });
+
+  bindTap(document.getElementById("btn-pause"), () => togglePause(true));
+  bindTap(document.getElementById("btn-resume"), () => togglePause(false));
+
+  const btnHome = document.getElementById("btn-home");
+  bindTap(btnHome, () => {
+    if (btnHome.dataset.confirm === "1") {
+      resetHomeBtn();
+      returnToLobby();
+    } else {
+      btnHome.dataset.confirm = "1";
+      btnHome.textContent = "⚠️ 再按一次回大廳";
+      btnHome.style.borderColor = "#f59e0b";
+      btnHome.style.color = "#fde047";
+      state.homeConfirmTimer = setTimeout(resetHomeBtn, 3000);
+    }
+  });
+
+  bindTap(document.getElementById("btn-back-lobby"), returnToLobby);
+  bindTap(document.getElementById("btn-rematch"), () => startGame(state.gameMode));
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
+
+function resetHomeBtn() {
+  const btnHome = document.getElementById("btn-home");
+  clearTimeout(state.homeConfirmTimer);
+  btnHome.dataset.confirm = "0";
+  btnHome.textContent = "🏠 回大廳";
+  btnHome.style.borderColor = "";
+  btnHome.style.color = "";
+}
+
+function togglePause(pauseState) {
+  if (!state.isPlaying) return;
+  state.isPaused = pauseState;
+  document.getElementById("pause-overlay").classList.toggle("hidden", !pauseState);
+
+  if (pauseState) {
+    if (state.pendingAttack) {
+      clearTimeout(state.pendingAttack.timerId);
+      cancelAnimationFrame(state.pendingAttack.rafId);
+      state.pendingAttack.pausedRemaining = Math.max(
+        300,
+        PARRY_WINDOW_MS - (performance.now() - state.pendingAttack.startTime)
+      );
+    }
+  } else {
+    if (state.pendingAttack && state.pendingAttack.pausedRemaining) {
+      const { defender, pausedRemaining } = state.pendingAttack;
+      state.pendingAttack.startTime = performance.now() - (PARRY_WINDOW_MS - pausedRemaining);
+      const barFill = document.getElementById(`parry-fill-${defender}`);
+
+      const updateBar = (now) => {
+        if (!state.pendingAttack || state.pendingAttack.defender !== defender || state.isPaused) return;
+        const elapsed = now - state.pendingAttack.startTime;
+        const pct = Math.max(0, 100 - (elapsed / PARRY_WINDOW_MS) * 100);
+        barFill.style.width = `${pct}%`;
+        if (pct > 0) state.pendingAttack.rafId = requestAnimationFrame(updateBar);
+      };
+
+      state.pendingAttack.rafId = requestAnimationFrame(updateBar);
+      state.pendingAttack.timerId = setTimeout(() => resolvePendingDamage(), pausedRemaining);
+    }
+  }
+}
+
+function switchScreen(screenId) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+  document.getElementById(screenId).classList.add("active");
+  const isBattle = screenId === "battle-screen";
+  document.getElementById("btn-home").classList.toggle("hidden", !isBattle);
+  document.getElementById("btn-pause").classList.toggle("hidden", !isBattle);
+}
+
+function returnToLobby() {
+  clearPendingAttack();
+  clearInterval(state.botTimer);
+  sfx.stopBgm();
+  state.isPlaying = false;
+  state.isPaused = false;
+  document.getElementById("pause-overlay").classList.add("hidden");
+  resetHomeBtn();
+  switchScreen("lobby-screen");
+}
+
+function startGame(mode) {
+  sfx.init();
+  clearPendingAttack();
+  clearInterval(state.botTimer);
+  resetHomeBtn();
+
+  state.gameMode = mode;
+  state.isPlaying = true;
+  state.isPaused = false;
+  state.wrongLogs = [];
+  document.getElementById("pause-overlay").classList.add("hidden");
+
+  const container = document.getElementById("players-container");
+  container.classList.toggle("ipad-mode", mode === "ipad");
+
+  const redTitle = document.getElementById("red-team-title");
+  redTitle.innerHTML = mode === "solo"
+    ? `🤖 電腦火精靈 <span class="combo-tag" id="combo-red"></span>`
+    : `🔴 陽光火精靈 <span class="combo-tag" id="combo-red"></span>`;
+
+  ["blue", "red"].forEach((team) => {
+    state.players[team] = { hp: state.maxHp, combo: 0, locked: false, currentQ: null };
+    state.usedIndices[team] = [];
+    const cdEl = document.getElementById(`cd-${team}`);
+    cdEl.textContent = "❄️ 猜錯破防中（無法防禦）";
+    cdEl.classList.add("hidden");
+    document.getElementById(`parry-alert-${team}`).classList.add("hidden");
+    document.getElementById(`sweat-${team}`).classList.add("hidden");
+    updateHpUI(team);
+    updateComboUI(team);
+    loadNextQuestion(team);
+  });
+
+  if (mode === "solo") {
+    state.botTimer = setInterval(() => {
+      if (!state.isPlaying || state.isPaused || state.players.red.locked) return;
+      triggerBotAction();
+    }, 10500);
+  }
+
+  switchScreen("battle-screen");
+  sfx.startBgm(250);
+}
+
+function triggerBotAction() {
+  const qObj = state.players.red.currentQ;
+  if (!qObj) return;
+  const btns = document.querySelectorAll("#options-red .opt-btn");
+  const isBotCorrect = Math.random() < 0.8;
+
+  const targetIdx = isBotCorrect
+    ? qObj.shuffledOptions.findIndex((o) => o.isCorrect)
+    : qObj.shuffledOptions.findIndex((o) => !o.isCorrect);
+
+  if (targetIdx !== -1 && btns[targetIdx]) {
+    handleAnswer("red", targetIdx, qObj.shuffledOptions[targetIdx].text, btns[targetIdx]);
+  }
+}
+
+function formatQuestionWithHighlights(text) {
+  const keywords = ["不會", "無法", "不能", "沒有", "垂直壓入", "停止壓", "錯誤", "正確", "下降", "上升"];
+  let escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  keywords.forEach((kw) => {
+    const regex = new RegExp(kw, "g");
+    escaped = escaped.replace(regex, `<span class="kw-highlight">${kw}</span>`);
+  });
+  return escaped;
+}
+
+function getRandomQuestion(team) {
+  const bank = getFilteredQuestionBank();
+  if (state.usedIndices[team].length >= bank.length) {
+    state.usedIndices[team] = [];
+  }
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * bank.length);
+  } while (state.usedIndices[team].includes(idx));
+
+  state.usedIndices[team].push(idx);
+  return bank[idx];
+}
+
+function loadNextQuestion(team) {
+  if (!state.isPlaying) return;
+  const rawQ = getRandomQuestion(team);
+
+  const pairedOptions = rawQ.options.map((opt, idx) => ({
+    text: opt,
+    isCorrect: idx === rawQ.answer
+  }));
+
+  for (let i = pairedOptions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pairedOptions[i], pairedOptions[j]] = [pairedOptions[j], pairedOptions[i]];
+  }
+
+  const correctOptionObj = pairedOptions.find((o) => o.isCorrect);
+
+  state.players[team].currentQ = {
+    unit: rawQ.unit,
+    question: rawQ.question,
+    shuffledOptions: pairedOptions,
+    correctText: correctOptionObj ? correctOptionObj.text : ""
+  };
+
+  document.getElementById(`q-unit-${team}`).textContent = `📘 ${rawQ.unit}`;
+  document.getElementById(`q-text-${team}`).innerHTML = formatQuestionWithHighlights(rawQ.question);
+
+  const grid = document.getElementById(`options-${team}`);
+  grid.innerHTML = "";
+
+  pairedOptions.forEach((optObj, index) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt-btn";
+    btn.textContent = optObj.text;
+    bindTap(btn, () => {
+      if (state.gameMode === "solo" && team === "red") return;
+      handleAnswer(team, index, optObj.text, btn);
+    });
+    grid.appendChild(btn);
+  });
+}
+
+function handleAnswer(team, selectedIndex, selectedText, btnElement) {
+  if (!state.isPlaying || state.isPaused || state.players[team].locked) return;
+
+  const qObj = state.players[team].currentQ;
+  const chosen = qObj.shuffledOptions[selectedIndex];
+  const isCorrect = chosen ? chosen.isCorrect : false;
+
+  if (!isCorrect) {
+    sfx.wrong();
+    btnElement.classList.add("wrong-flash");
+    state.players[team].combo = 0;
+    updateComboUI(team);
+
+    if (!state.wrongLogs.some((item) => item.question === qObj.question)) {
+      state.wrongLogs.push({
+        teamLabel: team === "blue" ? "🔵藍隊" : (state.gameMode === "solo" ? "🤖電腦" : "🔴紅隊"),
+        question: qObj.question,
+        correctAnswer: qObj.correctText
+      });
+    }
+
+    triggerCooldown(team, 1500);
+    return;
+  }
+
+  btnElement.classList.add("correct-flash");
+  const opponent = team === "blue" ? "red" : "blue";
+
+  if (state.pendingAttack && state.pendingAttack.defender === team) {
+    executeParryCounter(team, opponent);
+    setTimeout(() => loadNextQuestion(team), 250);
+    return;
+  }
+
+  if (state.pendingAttack && state.pendingAttack.attacker === team) {
+    resolvePendingDamage();
+  }
+
+  state.players[team].combo += 1;
+  updateComboUI(team);
+
+  const bonus = state.players[team].combo >= 3 ? 5 : 0;
+  const damage = BASE_DAMAGE + bonus;
+
+  sfx.attack();
+  playFighterAnim(team, `anim-attack-${team}`);
+  fireProjectile(`fire-${team}`);
+
+  if (state.players[opponent].locked) {
+    showFloatingText(team, `⚡ 破防直擊！(${damage})`);
+    setTimeout(() => {
+      if (!state.isPlaying) return;
+      sfx.guardBreakHit();
+      playFighterAnim(opponent, "anim-hit");
+      showFloatingText(opponent, `💥 破防無法防禦！-${damage}`);
+      applyDamage(opponent, damage);
+    }, 240);
+
+    setTimeout(() => loadNextQuestion(team), 250);
+    return;
+  }
+
+  showFloatingText(team, bonus > 0 ? `連擊蓄力！(${damage})` : `出招！(2.5秒防禦窗)`);
+  startDefenseWindow(team, opponent, damage);
+
+  setTimeout(() => loadNextQuestion(team), 250);
+}
+
+function startDefenseWindow(attacker, defender, damage) {
+  clearPendingAttack();
+
+  const alertBox = document.getElementById(`parry-alert-${defender}`);
+  const barFill = document.getElementById(`parry-fill-${defender}`);
+  alertBox.classList.remove("hidden");
+  barFill.style.width = "100%";
+
+  const startTime = performance.now();
+
+  const updateBar = (now) => {
+    if (!state.pendingAttack || state.pendingAttack.defender !== defender || state.isPaused) return;
+    const elapsed = now - startTime;
+    const pct = Math.max(0, 100 - (elapsed / PARRY_WINDOW_MS) * 100);
+    barFill.style.width = `${pct}%`;
+    if (pct > 0) {
+      state.pendingAttack.rafId = requestAnimationFrame(updateBar);
+    }
+  };
+
+  const rafId = requestAnimationFrame(updateBar);
+  const timerId = setTimeout(() => {
+    resolvePendingDamage();
+  }, PARRY_WINDOW_MS);
+
+  state.pendingAttack = { attacker, defender, damage, timerId, rafId, startTime };
+}
+
+function clearPendingAttack() {
+  if (!state.pendingAttack) return;
+  clearTimeout(state.pendingAttack.timerId);
+  cancelAnimationFrame(state.pendingAttack.rafId);
+  document.getElementById("parry-alert-blue").classList.add("hidden");
+  document.getElementById("parry-alert-red").classList.add("hidden");
+  state.pendingAttack = null;
+}
+
+function resolvePendingDamage() {
+  if (!state.pendingAttack) return;
+  const { defender, damage } = state.pendingAttack;
+  clearPendingAttack();
+
+  sfx.hit();
+  playFighterAnim(defender, "anim-hit");
+  showFloatingText(defender, `-${damage} 💥`);
+  applyDamage(defender, damage);
+}
+
+function executeParryCounter(defender, attacker) {
+  clearPendingAttack();
+
+  sfx.parry();
+  playFighterAnim(defender, "anim-parry");
+  showFloatingText(defender, "🛡️ 完美彈反！");
+
+  fireProjectile(defender === "blue" ? "parry-to-red" : "parry-to-blue");
+
+  setTimeout(() => {
+    if (!state.isPlaying) return;
+    sfx.hit();
+    playFighterAnim(attacker, "anim-hit");
+    showFloatingText(attacker, `遭彈反 -${PARRY_COUNTER_DAMAGE} ⚡`);
+    applyDamage(attacker, PARRY_COUNTER_DAMAGE);
+  }, 260);
+}
+
+function applyDamage(targetTeam, amount) {
+  if (!state.isPlaying) return;
+  state.players[targetTeam].hp = Math.max(0, state.players[targetTeam].hp - amount);
+  updateHpUI(targetTeam);
+
+  const isLowHp =
+    state.players.blue.hp <= state.maxHp * 0.35 ||
+    state.players.red.hp <= state.maxHp * 0.35;
+
+  document.getElementById("sweat-blue").classList.toggle("hidden", state.players.blue.hp > state.maxHp * 0.35);
+  document.getElementById("sweat-red").classList.toggle("hidden", state.players.red.hp > state.maxHp * 0.35);
+  sfx.setBgmFast(isLowHp);
+
+  if (state.players[targetTeam].hp <= 0) {
+    const winner = targetTeam === "blue" ? "red" : "blue";
+    endGame(winner);
+  }
+}
+
+function updateHpUI(team) {
+  const hp = state.players[team].hp;
+  const pct = (hp / state.maxHp) * 100;
+  document.getElementById(`hp-fill-${team}`).style.width = `${pct}%`;
+  document.getElementById(`hp-text-${team}`).textContent = `${hp} / ${state.maxHp}`;
+}
+
+function updateComboUI(team) {
+  const combo = state.players[team].combo;
+  const el = document.getElementById(`combo-${team}`);
+  el.textContent = combo >= 2 ? `🔥 ${combo} 連擊` : "";
+}
+
+function triggerCooldown(team, ms) {
+  state.players[team].locked = true;
+  const overlay = document.getElementById(`cd-${team}`);
+  overlay.textContent = "❄️ 猜錯破防中（無法防禦）";
+  overlay.classList.remove("hidden");
+
+  setTimeout(() => {
+    state.players[team].locked = false;
+    overlay.classList.add("hidden");
+    if (state.isPlaying) loadNextQuestion(team);
+  }, ms);
+}
+
+function playFighterAnim(team, animClass) {
+  const el = document.getElementById(`fighter-${team}`);
+  el.classList.remove("anim-attack-blue", "anim-attack-red", "anim-hit", "anim-parry");
+  void el.offsetWidth;
+  el.classList.add(animClass);
+}
+
+function fireProjectile(projClass) {
+  const proj = document.getElementById("projectile");
+  proj.className = "projectile";
+  void proj.offsetWidth;
+  proj.classList.add(projClass);
+}
+
+function showFloatingText(team, msg) {
+  const el = document.getElementById(`float-${team}`);
+  el.textContent = msg;
+  el.classList.remove("anim-float");
+  void el.offsetWidth;
+  el.classList.add("anim-float");
+}
+
+function endGame(winnerTeam) {
+  clearPendingAttack();
+  clearInterval(state.botTimer);
+  sfx.stopBgm();
+  state.isPlaying = false;
+  sfx.win();
+
+  const titleEl = document.getElementById("winner-title");
+  if (winnerTeam === "blue") {
+    titleEl.textContent = "🔵 磁力水精靈 獲勝！";
+    titleEl.style.color = "#38bdf8";
+  } else {
+    titleEl.textContent = state.gameMode === "solo" ? "🤖 電腦火精靈 獲勝！" : "🔴 陽光火精靈 獲勝！";
+    titleEl.style.color = "#fb923c";
+  }
+
+  document.getElementById("winner-stats").textContent =
+    `對戰規模：${state.maxHp} HP｜冷靜讀題、避免破防是致勝關鍵！`;
+
+  const reviewListEl = document.getElementById("wrong-review-list");
+  if (state.wrongLogs.length === 0) {
+    reviewListEl.innerHTML = `<div class="wrong-item" style="color: #4ade80; text-align: center;">🎉 太厲害了！本局雙方零答錯，全數精準命中！</div>`;
+  } else {
+    reviewListEl.innerHTML = state.wrongLogs
+      .map(
+        (log, i) => `
+        <div class="wrong-item">
+          <div><strong>${i + 1}. [${log.teamLabel}曾答錯]</strong> ${log.question}</div>
+          <div>👉 正確答案：<span class="wrong-ans-tag">${log.correctAnswer}</span></div>
+        </div>`
+      )
+      .join("");
+  }
+
+  setTimeout(() => switchScreen("result-screen"), 600);
+}
