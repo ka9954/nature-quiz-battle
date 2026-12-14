@@ -3,48 +3,941 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>自然擂台賽 V3.3｜三年級康軒版自然對決</title>
+  <title>自然擂台賽 V3.2｜三年級康軒版自然對決</title>
+  <link rel="stylesheet" href="style.css?v=9" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
-    body { background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%); color: #f8fafc; min-height: 100dvh; overflow-x: hidden; }
-    .hidden { display: none !important; }
-    .primary-btn, .pill-btn, .icon-btn, .opt-btn, .filter-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; transition: transform 0.12s, box-shadow 0.2s, background 0.2s; }
-    .primary-btn:active, .pill-btn:active, .icon-btn:active, .opt-btn:active, .filter-btn:active { transform: scale(0.96); }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
+    .filter-btn { background: rgba(15, 23, 42, 0.7); border: 1.5px solid #475569; color: #cbd5e1; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; touch-action: manipulation; }
+    .filter-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: bold; box-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
+    .mode-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .primary-btn, .pill-btn, .icon-btn, .opt-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .purple-glow { background: linear-gradient(135deg, #7e22ce, #4f46e5); border: 1px solid #c084fc; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.35); }
+    .kw-highlight { color: #fde047; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+    .pause-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(6px); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; padding: 20px; }
+    .pause-overlay.hidden { display: none; }
+    .sweat-badge { position: absolute; top: -8px; right: -6px; font-size: 1.4rem; animation: pulseSweat 0.8s infinite alternate; }
+    .sweat-badge.hidden { display: none; }
+    @keyframes pulseSweat { from { transform: translateY(0) scale(0.9); } to { transform: translateY(4px) scale(1.15); } }
+    .wrong-review-box { margin-top: 14px; max-height: 210px; overflow-y: auto; background: rgba(15, 23, 42, 0.75); border: 1px solid #334155; border-radius: 12px; padding: 10px 14px; text-align: left; }
+    .wrong-review-title { font-size: 0.95rem; font-weight: bold; color: #fbbf24; margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+    .wrong-item { font-size: 0.85rem; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #334155; color: #e2e8f0; line-height: 1.4; }
+    .wrong-item:last-child { border-bottom: none; margin-bottom: 0; }
+    .wrong-ans-tag { color: #4ade80; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <!-- 全域頂部控制列 -->
+  <div class="top-controls">
+    <button id="btn-sound" type="button" class="icon-btn" title="音效開關">🔊 音效：開</button>
+    <button id="btn-pause" type="button" class="icon-btn hidden" title="老師暫停講解">⏸️ 暫停講解</button>
+    <button id="btn-home" type="button" class="icon-btn hidden" title="返回大廳">🏠 回大廳</button>
+  </div>
 
-    /* 頂部控制列 */
-    .top-controls { position: fixed; top: 10px; right: 12px; z-index: 500; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-    .icon-btn { background: rgba(15, 23, 42, 0.85); border: 1.5px solid #475569; color: #f1f5f9; padding: 7px 13px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; backdrop-filter: blur(4px); }
+  <!-- 老師暫停講解遮罩 -->
+  <div id="pause-overlay" class="pause-overlay hidden">
+    <div style="font-size: 3rem; margin-bottom: 10px;">⏸️</div>
+    <h2 style="font-size: 1.6rem; margin-bottom: 8px; color: #38bdf8;">教師講解暫停中</h2>
+    <p style="color: #cbd5e1; margin-bottom: 20px;">計時與戰鬥音樂已凍結，講解完畢請點擊下方繼續對戰</p>
+    <button id="btn-resume" type="button" class="primary-btn blue-glow" style="padding: 12px 28px; font-size: 1.1rem;">▶️ 繼續對戰</button>
+  </div>
 
-    /* 畫面切換架構 */
-    .screen { display: none; width: 100%; min-height: 100dvh; padding: 14px; }
-    .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  <!-- 1. 開始大廳畫面 -->
+  <div id="lobby-screen" class="screen active">
+    <div class="lobby-card">
+      <div class="badge">康軒版三年級自然｜V3.2 平板穩定版</div>
+      <h1>⚡ 自然擂台賽 ⚡</h1>
+      <p class="subtitle">讀懂題目再出手！答錯會「破防無法防禦」，2.5 秒內答對可「護盾彈反」！</p>
 
-    /* 1. 大廳畫面 */
-    .lobby-card { background: rgba(30, 41, 59, 0.92); border: 1.5px solid #334155; border-radius: 24px; padding: 24px 20px; max-width: 680px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); margin-top: 28px; }
-    .badge { display: inline-block; background: rgba(14, 165, 233, 0.2); border: 1px solid #38bdf8; color: #7dd3fc; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: bold; margin-bottom: 8px; }
-    .lobby-card h1 { font-size: clamp(1.7rem, 5vw, 2.3rem); color: #f8fafc; letter-spacing: 1px; margin-bottom: 6px; text-shadow: 0 2px 10px rgba(56, 189, 248, 0.4); }
-    .subtitle { color: #cbd5e1; font-size: 0.92rem; line-height: 1.5; margin-bottom: 16px; }
+      <!-- 精靈對決預覽 -->
+      <div class="preview-stage">
+        <div class="preview-char blue">
+          <div class="sprite-box" id="preview-blue"></div>
+          <span>🔵 磁力水精靈</span>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="preview-char red">
+          <div class="sprite-box" id="preview-red"></div>
+          <span>🔴 陽光火精靈</span>
+        </div>
+      </div>
 
-    .preview-stage { display: flex; align-items: center; justify-content: center; gap: 20px; background: rgba(15, 23, 42, 0.6); border-radius: 16px; padding: 12px; margin-bottom: 16px; border: 1px solid #334155; }
-    .preview-char { display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: bold; font-size: 0.9rem; }
-    .preview-char.blue { color: #38bdf8; }
-    .preview-char.red { color: #fb923c; }
-    .sprite-box { width: 64px; height: 64px; }
-    .vs-badge { font-size: 1.4rem; font-weight: 900; color: #fbbf24; font-style: italic; }
+      <!-- 單元活動篩選器 -->
+      <div class="settings-group">
+        <label class="setting-label">📘 選擇練習範圍（單元 3〈奇妙的空氣〉）：</label>
+        <div class="filter-pills" id="unit-filters">
+          <button type="button" class="filter-btn active" data-unit="ALL">🌟 全部綜合 (25題)</button>
+          <button type="button" class="filter-btn" data-unit="活動一">活動一：空氣在哪裡</button>
+          <button type="button" class="filter-btn" data-unit="活動二">活動二：壓縮與風</button>
+          <button type="button" class="filter-btn" data-unit="活動三">活動三：乾淨空氣</button>
+        </div>
+      </div>
 
-    .settings-group { margin-bottom: 16px; }
-    .setting-label { display: block; font-size: 0.9rem; font-weight: bold; color: #e2e8f0; margin-bottom: 8px; }
-    .filter-pills, .option-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-    .filter-btn, .pill-btn { background: rgba(15, 23, 42, 0.75); border: 1.5px solid #475569; color: #cbd5e1; padding: 8px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; }
-    .filter-btn.active, .pill-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
+      <!-- 血量設定區 -->
+      <div class="settings-group">
+        <label class="setting-label">⏱️ 選擇對戰長度（血量）：</label>
+        <div class="option-pills" id="hp-options">
+          <button type="button" class="pill-btn" data-hp="100">⚡ 快攻局 (100)</button>
+          <button type="button" class="pill-btn active" data-hp="200">🔥 標準局 (200)</button>
+          <button type="button" class="pill-btn" data-hp="300">🏆 持久戰 (300)</button>
+        </div>
+      </div>
 
-    .mode-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    .primary-btn { border: none; border-radius: 16px; padding: 13px 14px; color: #fff; font-size: 1rem; font-weight: 800; line-height: 1.35; }
-    .primary-btn small { font-size: 0.78rem; font-weight: 500; opacity: 0.92; }
-    .blue-glow { background: linear-gradient(135deg, #0284c7, #2563eb); box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4); }
-    .red-glow { background: linear-gradient(135deg, #ea580c, #dc2626); box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4); }
-    .purple-glow { background: linear-gradient(135deg, #7e22ce, #4f46e5); box-shadow: 0 4px 15px rgba(126, 34, 206, 0.4); }
+      <!-- 模式選擇區 -->
+      <div class="settings-group">
+        <label class="setting-label">🖥️ 選擇遊玩裝置模式：</label>
+        <div class="mode-buttons">
+          <button type="button" id="start-board-mode" class="primary-btn blue-glow">
+            🖥️ 教室大螢幕模式<br><small>雙人左右並排對決</small>
+          </button>
+          <button type="button" id="start-ipad-mode" class="primary-btn red-glow">
+            📱 iPad 同桌面對面<br><small>紅隊畫面自動旋轉 180°</small>
+          </button>
+          <button type="button" id="start-solo-mode" class="primary-btn purple-glow">
+            🤖 單人練習模式<br><small>挑戰陪練火精靈</small>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    /* 2. 對戰主畫面 */
-    #battle-screen.active { justify-content: flex-start; padding-top: 46px; gap: 10px; }
-    .arena-stage { width: 100%; max-width: 1100px; height: 115px; background: linear-gradient(
+  <!-- 2. 對戰主畫面 -->
+  <div id="battle-screen" class="screen">
+    <div class="arena-stage" id="arena-stage">
+      <div class="fighter blue-fighter" id="fighter-blue">
+        <div class="sweat-badge hidden" id="sweat-blue">💦</div>
+        <div class="shield-bubble" id="shield-blue">🛡️</div>
+        <div class="sprite-container" id="sprite-blue"></div>
+        <div class="floating-text" id="float-blue"></div>
+      </div>
+
+      <div class="arena-center-info">
+        <div class="arena-tag">自然擂台</div>
+        <div id="projectile" class="projectile"></div>
+      </div>
+
+      <div class="fighter red-fighter" id="fighter-red">
+        <div class="sweat-badge hidden" id="sweat-red">💦</div>
+        <div class="shield-bubble" id="shield-red">🛡️</div>
+        <div class="sprite-container" id="sprite-red"></div>
+        <div class="floating-text" id="float-red"></div>
+      </div>
+    </div>
+
+    <div class="players-container" id="players-container">
+      <!-- 藍隊面板 -->
+      <section class="player-panel blue-panel" id="panel-blue">
+        <header class="panel-header">
+          <div class="team-title">🔵 磁力水精靈 <span class="combo-tag" id="combo-blue"></span></div>
+          <div class="hp-wrapper">
+            <div class="hp-bar-bg">
+              <div class="hp-bar-fill blue-fill" id="hp-fill-blue"></div>
+            </div>
+            <span class="hp-text" id="hp-text-blue">200 / 200</span>
+          </div>
+          <div class="parry-alert hidden" id="parry-alert-blue">
+            <div class="parry-label">🛡️ 遭攻擊！2.5秒內答對可彈反！</div>
+            <div class="parry-bar-bg"><div class="parry-bar-fill" id="parry-fill-blue"></div></div>
+          </div>
+        </header>
+
+        <div class="question-box" id="q-box-blue">
+          <div class="q-unit" id="q-unit-blue">單元載入中...</div>
+          <div class="q-text" id="q-text-blue">準備開始！</div>
+        </div>
+
+        <div class="options-grid" id="options-blue"></div>
+        <div class="cooldown-overlay hidden" id="cd-blue">❄️ 猜錯破防中（無法防禦）</div>
+      </section>
+
+      <!-- 紅隊面板 -->
+      <section class="player-panel red-panel" id="panel-red">
+        <header class="panel-header">
+          <div class="team-title" id="red-team-title">🔴 陽光火精靈 <span class="combo-tag" id="combo-red"></span></div>
+          <div class="hp-wrapper">
+            <div class="hp-bar-bg">
+              <div class="hp-bar-fill red-fill" id="hp-fill-red"></div>
+            </div>
+            <span class="hp-text" id="hp-text-red">200 / 200</span>
+          </div>
+          <div class="parry-alert hidden" id="parry-alert-red">
+            <div class="parry-label">🛡️ 遭攻擊！2.5秒內答對可彈反！</div>
+            <div class="parry-bar-bg"><div class="parry-bar-fill" id="parry-fill-red"></div></div>
+          </div>
+        </header>
+
+        <div class="question-box" id="q-box-red">
+          <div class="q-unit" id="q-unit-red">單元載入中...</div>
+          <div class="q-text" id="q-text-red">準備開始！</div>
+        </div>
+
+        <div class="options-grid" id="options-red"></div>
+        <div class="cooldown-overlay hidden" id="cd-red">❄️ 猜錯破防中（無法防禦）</div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 3. 結算畫面 -->
+  <div id="result-screen" class="screen">
+    <div class="result-card">
+      <div class="trophy">🏆</div>
+      <h2 id="winner-title">藍隊獲勝！</h2>
+      <p id="winner-stats">精準讀題，成功守護自然能量！</p>
+
+      <div class="wrong-review-box" id="wrong-review-box">
+        <div class="wrong-review-title">📝 本局錯題回顧（老師講解小幫手）</div>
+        <div id="wrong-review-list"></div>
+      </div>
+
+      <div class="result-actions" style="margin-top: 14px;">
+        <button type="button" id="btn-rematch" class="primary-btn blue-glow">🔄 再戰一局</button>
+        <button type="button" id="btn-back-lobby" class="pill-btn">🏠 返回大廳調整設定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= 內建單元3〈奇妙的空氣〉課本題庫（含活動分類標籤） =================
+    const BUILTIN_QUESTIONS = [
+      { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "空氣充滿在我們生活周遭，關於空氣的特徵，下列哪一項敘述正確？", options: ["沒有顏色、沒有氣味，看不到也摸不到", "有淡淡的藍色，聞起來香香的", "有固定的方形形狀", "只有吹風時才存在"], answer: 0 },
+      { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "打開塑膠袋在空中揮一下再抓緊袋口，袋子會變得鼓鼓的，這證明空氣具有什麼特性？", options: ["空氣占有空間", "空氣有顏色", "空氣會發光", "空氣有固定形狀"], answer: 0 },
+      { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "一手捏住裝滿空氣的塑膠袋袋口，另一手用力擠壓塑膠袋，會發現什麼現象？", options: ["袋口會有漏氣的聲音", "塑膠袋會結冰", "袋子裡會跑出水來", "塑膠袋會變成紅色"], answer: 0 },
+      { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "把粉筆、磚塊、海綿、抹布等有隙縫的物品放入水中擠壓，會看到什麼現象？", options: ["會有小氣泡往上冒出", "水會全部變成黑色", "海綿會沉到水底不動", "水溫會變得很燙"], answer: 0 },
+      { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "把鼓鼓的塑膠袋壓入水中後再鬆開袋口，水裡會發生什麼變化？", options: ["水位會上升，水裡會有小氣泡", "水位會下降，沒有氣泡", "塑膠袋會自動沉下去", "水會變得濁濁的"], answer: 0 },
+      { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "用打氣筒將空氣打入充滿水的杯子裡，杯子裡的水位會怎麼變化？", options: ["杯子裡的水位會下降", "杯子裡的水位會上升", "水位完全不會改變", "水會變成冰塊"], answer: 0 },
+      { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "在空杯子底部塞入乾紙團，將杯子倒過來「垂直壓入水中」，紙團會怎樣？", options: ["紙團不會溼，因為杯子裡的空氣占有了空間", "紙團會全部溼掉", "紙團會自己掉進水裡", "杯子會裂開"], answer: 0 },
+      { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "氣球、籃球、游泳圈充氣後會鼓起來，變成不同的形狀，這表示空氣除了占有空間外，還有什麼特性？", options: ["沒有固定形狀", "有固定圓形", "有固定甜甜圈形狀", "比石頭還要重"], answer: 0 },
+      { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "夏天玩水用的「水上漂浮床」充氣後變得鼓鼓的，主要是利用空氣的什麼特性？", options: ["空氣占有空間且沒有固定形狀", "空氣有香味", "空氣會吸引磁鐵", "空氣有顏色"], answer: 0 },
+      { group: "活動二", unit: "單元3｜活動二：空氣的壓縮", question: "用手壓一壓裝滿空氣的氣球，氣球會發生什麼變化？", options: ["氣球會因擠壓而變形", "氣球會變得像石頭一樣硬", "氣球會自己飛起來", "氣球會縮小不見"], answer: 0 },
+      { group: "活動二", unit: "單元3｜活動二：空氣的壓縮", question: "將注射筒出口緊緊堵住，用力壓下活塞時，活塞會怎麼移動？", options: ["活塞會向下移動（筒內空氣被壓縮了）", "活塞完全不會動", "活塞會往上彈飛", "注射筒會裝滿水"], answer: 0 },
+      { group: "活動二", unit: "單元3｜活動二：空氣的壓縮", question: "承上題，堵住注射筒出口壓下活塞後，只要「停止壓注射筒（放開活塞）」，活塞會怎樣？", options: ["活塞會回到原來的位置", "活塞會停在最下面不動", "活塞會掉出來", "空氣會全部不見"], answer: 0 },
+      { group: "活動二", unit: "單元3｜活動二：空氣的壓縮", question: "製作「簡易空氣發射器」時，把注射筒前端插在胡蘿蔔片上，用力向前推活塞，胡蘿蔔塊為什麼會發射出去？", options: ["利用空氣會流動、占有空間、可以被壓縮的特性", "胡蘿蔔自己有磁力", "活塞直接撞到胡蘿蔔", "胡蘿蔔變輕了"], answer: 0 },
+      { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "自然界中的「風」是怎麼形成的？", options: ["空氣流動會形成風", "大樹搖動產生風", "太陽照射產生風", "雲朵碰撞產生風"], answer: 0 },
+      { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "推動裝滿空氣的注射筒活塞時，注射筒前端的紙條為什麼會飄動？", options: ["筒內空氣受擠壓後從筒口流出形成風", "紙條被磁鐵吸住了", "注射筒在發熱", "紙條自己會動"], answer: 0 },
+      { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "我們可以觀察周圍物體隨風飄動的現象來知道什麼？", options: ["可以知道風的強弱", "可以知道現在幾點鐘", "可以知道氣溫幾度", "可以知道明天會不會下雨"], answer: 0 },
+      { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "下列哪一種觀察方法「不能」幫助我們判斷風的強弱？", options: ["看石頭的顏色深淺", "看頭髮飄揚的高度", "看旗子飄揚的高度", "看風車轉動的快慢"], answer: 0 },
+      { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "比較「風較弱」和「風較強」時旗子的樣子，下列哪一項敘述正確？", options: ["旗子飄得越高，表示空氣流動得越快，風越強", "旗子垂下來時，表示風越強", "風較弱時旗子會飄得比風較強時更高", "風的強弱不會影響旗子"], answer: 0 },
+      { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "拿著紙風車在操場上活動，想要讓風車轉得更快，應該怎麼做？", options: ["拿著風車快速往前跑，讓空氣流動變快", "站在原地一動也不動", "躲在沒有風的牆角", "把風車葉片折起來"], answer: 0 },
+      { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "哪兩種生物需要空氣才能生存？", options: ["動物和植物都需要空氣才能生存", "只有動物需要，植物不需要", "只有植物需要，動物不需要", "動物和植物都不需要空氣"], answer: 0 },
+      { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "游泳圈充氣後可以幫助我們浮在水面上，這是因為充氣後的游泳圈有助於什麼？", options: ["有助於浮力", "有助於磁力", "有助於保暖", "有助於發光"], answer: 0 },
+      { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "課本中提到的「蒲公英」，是利用什麼力量幫助它把種子傳播到遠方？", options: ["風力", "水力", "磁力", "電力"], answer: 0 },
+      { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "下列哪一項是人們在生活中利用「風力」的例子？", options: ["風力能推動風帆在海上航行", "用電鍋煮白飯", "用磁鐵吸起迴紋針", "用鉛筆寫字"], answer: 0 },
+      { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "為了維護空氣清新、乾淨，出門時採用哪一種環保低汙染的做法最好？", options: ["長程盡量搭乘大眾運輸工具，短程步行或騎腳踏車", "不管去哪裡都請家人開汽車接送", "在空地隨意燃燒垃圾和落葉", "整天開著冷氣並打開窗戶"], answer: 0 },
+      { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "如果空氣受到汙染、品質變差，會帶來什麼影響？", options: ["會影響動物和植物的生存與健康", "對生物完全沒有任何影響", "會讓風車轉得更快", "會讓氣球變得更有彈性"], answer: 0 }
+    ];
+
+    // ================= 元素小精靈 SVG 圖庫 =================
+    const SPRITES = {
+      blue: `
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <defs>
+            <radialGradient id="waterGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#bae6fd"/>
+              <stop offset="55%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </radialGradient>
+          </defs>
+          <path d="M25 32 L18 14 L34 24 Z" fill="#ef4444"/>
+          <path d="M75 32 L82 14 L66 24 Z" fill="#3b82f6"/>
+          <path d="M50 12 C50 12 82 46 82 66 C82 84 68 94 50 94 C32 94 18 84 18 66 C18 46 50 12 50 12 Z" fill="url(#waterGrad)" stroke="#7dd3fc" stroke-width="2.5"/>
+          <circle cx="38" cy="62" r="7" fill="#0f172a"/>
+          <circle cx="62" cy="62" r="7" fill="#0f172a"/>
+          <circle cx="40" cy="60" r="2.5" fill="#fff"/>
+          <circle cx="64" cy="60" r="2.5" fill="#fff"/>
+          <ellipse cx="30" cy="70" rx="4" ry="2.5" fill="#38bdf8" opacity="0.8"/>
+          <ellipse cx="70" cy="70" rx="4" ry="2.5" fill="#38bdf8" opacity="0.8"/>
+          <path d="M44 72 Q50 78 56 72" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      `,
+      red: `
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <defs>
+            <radialGradient id="fireGrad" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#b91c1c"/>
+            </radialGradient>
+          </defs>
+          <path d="M50 8 L60 26 L78 18 L72 38 L88 48 L76 62 C78 82 65 94 50 94 C35 94 22 82 24 62 L12 48 L28 38 L22 18 L40 26 Z" fill="url(#fireGrad)" stroke="#fde047" stroke-width="2.5"/>
+          <circle cx="38" cy="62" r="7" fill="#0f172a"/>
+          <circle cx="62" cy="62" r="7" fill="#0f172a"/>
+          <circle cx="40" cy="60" r="2.5" fill="#fff"/>
+          <circle cx="64" cy="60" r="2.5" fill="#fff"/>
+          <ellipse cx="29" cy="70" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.85"/>
+          <ellipse cx="71" cy="70" rx="4.5" ry="2.5" fill="#fca5a5" opacity="0.85"/>
+          <path d="M43 72 Q50 79 57 72" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      `
+    };
+
+    // ================= 內建網頁合成器音效與背景音樂 =================
+    class SoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+        this.unlocked = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.isBgmPlaying = false;
+        this.currentTempo = 250;
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (!this.ctx) return;
+
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+
+          if (!this.unlocked) {
+            const buffer = this.ctx.createBuffer(1, 1, 22050);
+            const source = this.ctx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(this.ctx.destination);
+            source.start(0);
+            this.unlocked = true;
+          }
+        } catch (e) {}
+      }
+
+      playTone(freq, type, duration, delay = 0, vol = 0.25) {
+        if (!this.enabled || !freq) return;
+        this.init();
+        if (!this.ctx) return;
+
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      }
+
+      startBgm(tempo = 250) {
+        this.stopBgm();
+        this.isBgmPlaying = true;
+        this.currentTempo = tempo;
+        if (!this.enabled) return;
+        this.init();
+
+        const melody = [
+          [523.25, 130.81], [0, 0], [659.25, 130.81], [783.99, 0],
+          [659.25, 174.61], [523.25, 0], [587.33, 174.61], [659.25, 0],
+          [698.46, 196.00], [0, 0], [659.25, 196.00], [587.33, 0],
+          [523.25, 130.81], [587.33, 0], [659.25, 196.00], [0, 0]
+        ];
+
+        this.bgmTimer = setInterval(() => {
+          if (!this.enabled || !this.isBgmPlaying || state.isPaused) return;
+          const [lead, bass] = melody[this.bgmStep % melody.length];
+          if (lead > 0) this.playTone(lead, "triangle", 0.2, 0, 0.042);
+          if (bass > 0) this.playTone(bass, "sine", 0.22, 0, 0.052);
+          this.bgmStep += 1;
+        }, tempo);
+      }
+
+      setBgmFast(isFast) {
+        const targetTempo = isFast ? 185 : 250;
+        if (this.isBgmPlaying && this.currentTempo !== targetTempo) {
+          this.startBgm(targetTempo);
+        }
+      }
+
+      stopBgm() {
+        this.isBgmPlaying = false;
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+
+      attack() {
+        this.playTone(523.25, "triangle", 0.14, 0, 0.26);
+        this.playTone(783.99, "sine", 0.2, 0.08, 0.26);
+      }
+
+      hit() {
+        this.playTone(150, "sawtooth", 0.24, 0, 0.3);
+        this.playTone(95, "square", 0.26, 0.08, 0.24);
+      }
+
+      guardBreakHit() {
+        this.playTone(196, "sawtooth", 0.14, 0, 0.32);
+        this.playTone(130.81, "square", 0.28, 0.06, 0.32);
+        this.playTone(82.41, "sawtooth", 0.32, 0.12, 0.28);
+      }
+
+      parry() {
+        this.playTone(1046.5, "sine", 0.16, 0, 0.3);
+        this.playTone(1318.5, "triangle", 0.22, 0.06, 0.3);
+        this.playTone(1567.98, "sine", 0.32, 0.12, 0.3);
+      }
+
+      wrong() {
+        this.playTone(220, "sawtooth", 0.16, 0, 0.22);
+        this.playTone(185, "sawtooth", 0.24, 0.12, 0.22);
+      }
+
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.playTone(n, "triangle", 0.28, i * 0.12, 0.28));
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // ================= 遊戲狀態與核心參數 =================
+    const PARRY_WINDOW_MS = 2500;
+    const BASE_DAMAGE = 20;
+    const PARRY_COUNTER_DAMAGE = 10;
+
+    const state = {
+      maxHp: 200,
+      selectedUnit: "ALL",
+      gameMode: "board",
+      isPlaying: false,
+      isPaused: false,
+      homeConfirmTimer: null,
+      botTimer: null,
+      wrongLogs: [],
+      players: {
+        blue: { hp: 200, combo: 0, locked: false, currentQ: null },
+        red: { hp: 200, combo: 0, locked: false, currentQ: null }
+      },
+      pendingAttack: null,
+      usedIndices: { blue: [], red: [] }
+    };
+
+    // ================= 跨裝置點擊綁定輔助（同時支援 iPad 觸控與滑鼠） =================
+    function bindTap(el, handler) {
+      if (!el) return;
+      let lastTap = 0;
+      const trigger = (e) => {
+        const now = Date.now();
+        if (now - lastTap < 250) return;
+        lastTap = now;
+        handler(e);
+      };
+      el.addEventListener("click", trigger);
+      el.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        trigger(e);
+      }, { passive: false });
+    }
+
+    function getFilteredQuestionBank() {
+      if (state.selectedUnit === "ALL") return BUILTIN_QUESTIONS;
+      const filtered = BUILTIN_QUESTIONS.filter((q) => `${q.group} ${q.unit}`.includes(state.selectedUnit));
+      return filtered.length > 0 ? filtered : BUILTIN_QUESTIONS;
+    }
+
+    // ================= 初始化與事件綁定 =================
+    function initApp() {
+      document.getElementById("preview-blue").innerHTML = SPRITES.blue;
+      document.getElementById("preview-red").innerHTML = SPRITES.red;
+      document.getElementById("sprite-blue").innerHTML = SPRITES.blue;
+      document.getElementById("sprite-red").innerHTML = SPRITES.red;
+
+      document.addEventListener("touchstart", () => sfx.init(), { once: true });
+      document.addEventListener("pointerdown", () => sfx.init(), { once: true });
+
+      document.querySelectorAll("#unit-filters .filter-btn").forEach((btn) => {
+        bindTap(btn, () => {
+          sfx.init();
+          document.querySelectorAll("#unit-filters .filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.selectedUnit = btn.dataset.unit;
+        });
+      });
+
+      document.querySelectorAll("#hp-options .pill-btn").forEach((btn) => {
+        bindTap(btn, () => {
+          sfx.init();
+          document.querySelectorAll("#hp-options .pill-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.maxHp = parseInt(btn.dataset.hp, 10);
+        });
+      });
+
+      bindTap(document.getElementById("start-board-mode"), () => startGame("board"));
+      bindTap(document.getElementById("start-ipad-mode"), () => startGame("ipad"));
+      bindTap(document.getElementById("start-solo-mode"), () => startGame("solo"));
+
+      const btnSound = document.getElementById("btn-sound");
+      bindTap(btnSound, () => {
+        sfx.enabled = !sfx.enabled;
+        btnSound.textContent = sfx.enabled ? "🔊 音效：開" : "🔇 音效：關";
+        if (sfx.enabled) {
+          sfx.attack();
+          if (state.isPlaying && !state.isPaused) sfx.startBgm(sfx.currentTempo);
+        } else {
+          sfx.stopBgm();
+        }
+      });
+
+      bindTap(document.getElementById("btn-pause"), () => togglePause(true));
+      bindTap(document.getElementById("btn-resume"), () => togglePause(false));
+
+      const btnHome = document.getElementById("btn-home");
+      bindTap(btnHome, () => {
+        if (btnHome.dataset.confirm === "1") {
+          resetHomeBtn();
+          returnToLobby();
+        } else {
+          btnHome.dataset.confirm = "1";
+          btnHome.textContent = "⚠️ 再按一次回大廳";
+          btnHome.style.borderColor = "#f59e0b";
+          btnHome.style.color = "#fde047";
+          state.homeConfirmTimer = setTimeout(resetHomeBtn, 3000);
+        }
+      });
+
+      bindTap(document.getElementById("btn-back-lobby"), returnToLobby);
+      bindTap(document.getElementById("btn-rematch"), () => startGame(state.gameMode));
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+
+    function resetHomeBtn() {
+      const btnHome = document.getElementById("btn-home");
+      clearTimeout(state.homeConfirmTimer);
+      btnHome.dataset.confirm = "0";
+      btnHome.textContent = "🏠 回大廳";
+      btnHome.style.borderColor = "";
+      btnHome.style.color = "";
+    }
+
+    function togglePause(pauseState) {
+      if (!state.isPlaying) return;
+      state.isPaused = pauseState;
+      document.getElementById("pause-overlay").classList.toggle("hidden", !pauseState);
+
+      if (pauseState) {
+        if (state.pendingAttack) {
+          clearTimeout(state.pendingAttack.timerId);
+          cancelAnimationFrame(state.pendingAttack.rafId);
+          state.pendingAttack.pausedRemaining = Math.max(
+            300,
+            PARRY_WINDOW_MS - (performance.now() - state.pendingAttack.startTime)
+          );
+        }
+      } else {
+        if (state.pendingAttack && state.pendingAttack.pausedRemaining) {
+          const { defender, pausedRemaining } = state.pendingAttack;
+          state.pendingAttack.startTime = performance.now() - (PARRY_WINDOW_MS - pausedRemaining);
+          const barFill = document.getElementById(`parry-fill-${defender}`);
+
+          const updateBar = (now) => {
+            if (!state.pendingAttack || state.pendingAttack.defender !== defender || state.isPaused) return;
+            const elapsed = now - state.pendingAttack.startTime;
+            const pct = Math.max(0, 100 - (elapsed / PARRY_WINDOW_MS) * 100);
+            barFill.style.width = `${pct}%`;
+            if (pct > 0) state.pendingAttack.rafId = requestAnimationFrame(updateBar);
+          };
+
+          state.pendingAttack.rafId = requestAnimationFrame(updateBar);
+          state.pendingAttack.timerId = setTimeout(() => resolvePendingDamage(), pausedRemaining);
+        }
+      }
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+      const isBattle = screenId === "battle-screen";
+      document.getElementById("btn-home").classList.toggle("hidden", !isBattle);
+      document.getElementById("btn-pause").classList.toggle("hidden", !isBattle);
+    }
+
+    function returnToLobby() {
+      clearPendingAttack();
+      clearInterval(state.botTimer);
+      sfx.stopBgm();
+      state.isPlaying = false;
+      state.isPaused = false;
+      document.getElementById("pause-overlay").classList.add("hidden");
+      resetHomeBtn();
+      switchScreen("lobby-screen");
+    }
+
+    function startGame(mode) {
+      sfx.init();
+      clearPendingAttack();
+      clearInterval(state.botTimer);
+      resetHomeBtn();
+
+      state.gameMode = mode;
+      state.isPlaying = true;
+      state.isPaused = false;
+      state.wrongLogs = [];
+      document.getElementById("pause-overlay").classList.add("hidden");
+
+      const container = document.getElementById("players-container");
+      container.classList.toggle("ipad-mode", mode === "ipad");
+
+      const redTitle = document.getElementById("red-team-title");
+      redTitle.innerHTML = mode === "solo"
+        ? `🤖 電腦火精靈 <span class="combo-tag" id="combo-red"></span>`
+        : `🔴 陽光火精靈 <span class="combo-tag" id="combo-red"></span>`;
+
+      ["blue", "red"].forEach((team) => {
+        state.players[team] = { hp: state.maxHp, combo: 0, locked: false, currentQ: null };
+        state.usedIndices[team] = [];
+        const cdEl = document.getElementById(`cd-${team}`);
+        cdEl.textContent = "❄️ 猜錯破防中（無法防禦）";
+        cdEl.classList.add("hidden");
+        document.getElementById(`parry-alert-${team}`).classList.add("hidden");
+        document.getElementById(`sweat-${team}`).classList.add("hidden");
+        updateHpUI(team);
+        updateComboUI(team);
+        loadNextQuestion(team);
+      });
+
+      if (mode === "solo") {
+        state.botTimer = setInterval(() => {
+          if (!state.isPlaying || state.isPaused || state.players.red.locked) return;
+          triggerBotAction();
+        }, 10500);
+      }
+
+      switchScreen("battle-screen");
+      sfx.startBgm(250);
+    }
+
+    function triggerBotAction() {
+      const qObj = state.players.red.currentQ;
+      if (!qObj) return;
+      const btns = document.querySelectorAll("#options-red .opt-btn");
+      const isBotCorrect = Math.random() < 0.8;
+
+      const targetIdx = isBotCorrect
+        ? qObj.shuffledOptions.findIndex((o) => o.isCorrect)
+        : qObj.shuffledOptions.findIndex((o) => !o.isCorrect);
+
+      if (targetIdx !== -1 && btns[targetIdx]) {
+        handleAnswer("red", targetIdx, qObj.shuffledOptions[targetIdx].text, btns[targetIdx]);
+      }
+    }
+
+    function formatQuestionWithHighlights(text) {
+      const keywords = ["不會", "無法", "不能", "沒有", "垂直壓入", "停止壓", "錯誤", "正確", "下降", "上升"];
+      let escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      keywords.forEach((kw) => {
+        const regex = new RegExp(kw, "g");
+        escaped = escaped.replace(regex, `<span class="kw-highlight">${kw}</span>`);
+      });
+      return escaped;
+    }
+
+    function getRandomQuestion(team) {
+      const bank = getFilteredQuestionBank();
+      if (state.usedIndices[team].length >= bank.length) {
+        state.usedIndices[team] = [];
+      }
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * bank.length);
+      } while (state.usedIndices[team].includes(idx));
+
+      state.usedIndices[team].push(idx);
+      return bank[idx];
+    }
+
+    function loadNextQuestion(team) {
+      if (!state.isPlaying) return;
+      const rawQ = getRandomQuestion(team);
+
+      const pairedOptions = rawQ.options.map((opt, idx) => ({
+        text: opt,
+        isCorrect: idx === rawQ.answer
+      }));
+
+      for (let i = pairedOptions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pairedOptions[i], pairedOptions[j]] = [pairedOptions[j], pairedOptions[i]];
+      }
+
+      const correctOptionObj = pairedOptions.find((o) => o.isCorrect);
+
+      state.players[team].currentQ = {
+        unit: rawQ.unit,
+        question: rawQ.question,
+        shuffledOptions: pairedOptions,
+        correctText: correctOptionObj ? correctOptionObj.text : ""
+      };
+
+      document.getElementById(`q-unit-${team}`).textContent = `📘 ${rawQ.unit}`;
+      document.getElementById(`q-text-${team}`).innerHTML = formatQuestionWithHighlights(rawQ.question);
+
+      const grid = document.getElementById(`options-${team}`);
+      grid.innerHTML = "";
+
+      pairedOptions.forEach((optObj, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = optObj.text;
+        bindTap(btn, () => {
+          if (state.gameMode === "solo" && team === "red") return;
+          handleAnswer(team, index, optObj.text, btn);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(team, selectedIndex, selectedText, btnElement) {
+      if (!state.isPlaying || state.isPaused || state.players[team].locked) return;
+
+      const qObj = state.players[team].currentQ;
+      const chosen = qObj.shuffledOptions[selectedIndex];
+      const isCorrect = chosen ? chosen.isCorrect : false;
+
+      if (!isCorrect) {
+        sfx.wrong();
+        btnElement.classList.add("wrong-flash");
+        state.players[team].combo = 0;
+        updateComboUI(team);
+
+        if (!state.wrongLogs.some((item) => item.question === qObj.question)) {
+          state.wrongLogs.push({
+            teamLabel: team === "blue" ? "🔵藍隊" : (state.gameMode === "solo" ? "🤖電腦" : "🔴紅隊"),
+            question: qObj.question,
+            correctAnswer: qObj.correctText
+          });
+        }
+
+        triggerCooldown(team, 1500);
+        return;
+      }
+
+      btnElement.classList.add("correct-flash");
+      const opponent = team === "blue" ? "red" : "blue";
+
+      if (state.pendingAttack && state.pendingAttack.defender === team) {
+        executeParryCounter(team, opponent);
+        setTimeout(() => loadNextQuestion(team), 250);
+        return;
+      }
+
+      if (state.pendingAttack && state.pendingAttack.attacker === team) {
+        resolvePendingDamage();
+      }
+
+      state.players[team].combo += 1;
+      updateComboUI(team);
+
+      const bonus = state.players[team].combo >= 3 ? 5 : 0;
+      const damage = BASE_DAMAGE + bonus;
+
+      sfx.attack();
+      playFighterAnim(team, `anim-attack-${team}`);
+      fireProjectile(`fire-${team}`);
+
+      if (state.players[opponent].locked) {
+        showFloatingText(team, `⚡ 破防直擊！(${damage})`);
+        setTimeout(() => {
+          if (!state.isPlaying) return;
+          sfx.guardBreakHit();
+          playFighterAnim(opponent, "anim-hit");
+          showFloatingText(opponent, `💥 破防無法防禦！-${damage}`);
+          applyDamage(opponent, damage);
+        }, 240);
+
+        setTimeout(() => loadNextQuestion(team), 250);
+        return;
+      }
+
+      showFloatingText(team, bonus > 0 ? `連擊蓄力！(${damage})` : `出招！(2.5秒防禦窗)`);
+      startDefenseWindow(team, opponent, damage);
+
+      setTimeout(() => loadNextQuestion(team), 250);
+    }
+
+    function startDefenseWindow(attacker, defender, damage) {
+      clearPendingAttack();
+
+      const alertBox = document.getElementById(`parry-alert-${defender}`);
+      const barFill = document.getElementById(`parry-fill-${defender}`);
+      alertBox.classList.remove("hidden");
+      barFill.style.width = "100%";
+
+      const startTime = performance.now();
+
+      const updateBar = (now) => {
+        if (!state.pendingAttack || state.pendingAttack.defender !== defender || state.isPaused) return;
+        const elapsed = now - startTime;
+        const pct = Math.max(0, 100 - (elapsed / PARRY_WINDOW_MS) * 100);
+        barFill.style.width = `${pct}%`;
+        if (pct > 0) {
+          state.pendingAttack.rafId = requestAnimationFrame(updateBar);
+        }
+      };
+
+      const rafId = requestAnimationFrame(updateBar);
+      const timerId = setTimeout(() => {
+        resolvePendingDamage();
+      }, PARRY_WINDOW_MS);
+
+      state.pendingAttack = { attacker, defender, damage, timerId, rafId, startTime };
+    }
+
+    function clearPendingAttack() {
+      if (!state.pendingAttack) return;
+      clearTimeout(state.pendingAttack.timerId);
+      cancelAnimationFrame(state.pendingAttack.rafId);
+      document.getElementById("parry-alert-blue").classList.add("hidden");
+      document.getElementById("parry-alert-red").classList.add("hidden");
+      state.pendingAttack = null;
+    }
+
+    function resolvePendingDamage() {
+      if (!state.pendingAttack) return;
+      const { defender, damage } = state.pendingAttack;
+      clearPendingAttack();
+
+      sfx.hit();
+      playFighterAnim(defender, "anim-hit");
+      showFloatingText(defender, `-${damage} 💥`);
+      applyDamage(defender, damage);
+    }
+
+    function executeParryCounter(defender, attacker) {
+      clearPendingAttack();
+
+      sfx.parry();
+      playFighterAnim(defender, "anim-parry");
+      showFloatingText(defender, "🛡️ 完美彈反！");
+
+      fireProjectile(defender === "blue" ? "parry-to-red" : "parry-to-blue");
+
+      setTimeout(() => {
+        if (!state.isPlaying) return;
+        sfx.hit();
+        playFighterAnim(attacker, "anim-hit");
+        showFloatingText(attacker, `遭彈反 -${PARRY_COUNTER_DAMAGE} ⚡`);
+        applyDamage(attacker, PARRY_COUNTER_DAMAGE);
+      }, 260);
+    }
+
+    function applyDamage(targetTeam, amount) {
+      if (!state.isPlaying) return;
+      state.players[targetTeam].hp = Math.max(0, state.players[targetTeam].hp - amount);
+      updateHpUI(targetTeam);
+
+      const isLowHp =
+        state.players.blue.hp <= state.maxHp * 0.35 ||
+        state.players.red.hp <= state.maxHp * 0.35;
+
+      document.getElementById("sweat-blue").classList.toggle("hidden", state.players.blue.hp > state.maxHp * 0.35);
+      document.getElementById("sweat-red").classList.toggle("hidden", state.players.red.hp > state.maxHp * 0.35);
+      sfx.setBgmFast(isLowHp);
+
+      if (state.players[targetTeam].hp <= 0) {
+        const winner = targetTeam === "blue" ? "red" : "blue";
+        endGame(winner);
+      }
+    }
+
+    function updateHpUI(team) {
+      const hp = state.players[team].hp;
+      const pct = (hp / state.maxHp) * 100;
+      document.getElementById(`hp-fill-${team}`).style.width = `${pct}%`;
+      document.getElementById(`hp-text-${team}`).textContent = `${hp} / ${state.maxHp}`;
+    }
+
+    function updateComboUI(team) {
+      const combo = state.players[team].combo;
+      const el = document.getElementById(`combo-${team}`);
+      el.textContent = combo >= 2 ? `🔥 ${combo} 連擊` : "";
+    }
+
+    function triggerCooldown(team, ms) {
+      state.players[team].locked = true;
+      const overlay = document.getElementById(`cd-${team}`);
+      overlay.textContent = "❄️ 猜錯破防中（無法防禦）";
+      overlay.classList.remove("hidden");
+
+      setTimeout(() => {
+        state.players[team].locked = false;
+        overlay.classList.add("hidden");
+        if (state.isPlaying) loadNextQuestion(team);
+      }, ms);
+    }
+
+    function playFighterAnim(team, animClass) {
+      const el = document.getElementById(`fighter-${team}`);
+      el.classList.remove("anim-attack-blue", "anim-attack-red", "anim-hit", "anim-parry");
+      void el.offsetWidth;
+      el.classList.add(animClass);
+    }
+
+    function fireProjectile(projClass) {
+      const proj = document.getElementById("projectile");
+      proj.className = "projectile";
+      void proj.offsetWidth;
+      proj.classList.add(projClass);
+    }
+
+    function showFloatingText(team, msg) {
+      const el = document.getElementById(`float-${team}`);
+      el.textContent = msg;
+      el.classList.remove("anim-float");
+      void el.offsetWidth;
+      el.classList.add("anim-float");
+    }
+
+    function endGame(winnerTeam) {
+      clearPendingAttack();
+      clearInterval(state.botTimer);
+      sfx.stopBgm();
+      state.isPlaying = false;
+      sfx.win();
+
+      const titleEl = document.getElementById("winner-title");
+      if (winnerTeam === "blue") {
+        titleEl.textContent = "🔵 磁力水精靈 獲勝！";
+        titleEl.style.color = "#38bdf8";
+      } else {
+        titleEl.textContent = state.gameMode === "solo" ? "🤖 電腦火精靈 獲勝！" : "🔴 陽光火精靈 獲勝！";
+        titleEl.style.color = "#fb923c";
+      }
+
+      document.getElementById("winner-stats").textContent =
+        `對戰規模：${state.maxHp} HP｜冷靜讀題、避免破防是致勝關鍵！`;
+
+      const reviewListEl = document.getElementById("wrong-review-list");
+      if (state.wrongLogs.length === 0) {
+        reviewListEl.innerHTML = `<div class="wrong-item" style="color: #4ade80; text-align: center;">🎉 太厲害了！本局雙方零答錯，全數精準命中！</div>`;
+      } else {
+        reviewListEl.innerHTML = state.wrongLogs
+          .map(
+            (log, i) => `
+            <div class="wrong-item">
+              <div><strong>${i + 1}. [${log.teamLabel}曾答錯]</strong> ${log.question}</div>
+              <div>👉 正確答案：<span class="wrong-ans-tag">${log.correctAnswer}</span></div>
+            </div>`
+          )
+          .join("");
+      }
+
+      setTimeout(() => switchScreen("result-screen"), 600);
+    }
+  </script>
+</body>
+</html>
