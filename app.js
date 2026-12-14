@@ -1,30 +1,30 @@
-// ================= 內建單元3〈奇妙的空氣〉課本題庫（保證 100% 載入） =================
+// ================= 內建單元3〈奇妙的空氣〉課本題庫（含活動分類標籤） =================
 const BUILTIN_QUESTIONS = [
-  { unit: "單元3｜空氣在哪裡", question: "空氣充滿在我們生活周遭，關於空氣的特徵，下列哪一項敘述正確？", options: ["沒有顏色、沒有氣味，看不到也摸不到", "有淡淡的藍色，聞起來香香的", "有固定的方形形狀", "只有吹風時才存在"], answer: 0 },
-  { unit: "單元3｜空氣在哪裡", question: "打開塑膠袋在空中揮一下再抓緊袋口，袋子會變得鼓鼓的，這證明空氣具有什麼特性？", options: ["空氣占有空間", "空氣有顏色", "空氣會發光", "空氣有固定形狀"], answer: 0 },
-  { unit: "單元3｜空氣在哪裡", question: "一手捏住裝滿空氣的塑膠袋袋口，另一手用力擠壓塑膠袋，會發現什麼現象？", options: ["袋口會有漏氣的聲音", "塑膠袋會結冰", "袋子裡會跑出水來", "塑膠袋會變成紅色"], answer: 0 },
-  { unit: "單元3｜空氣在哪裡", question: "把粉筆、磚塊、海綿、抹布等有隙縫的物品放入水中擠壓，會看到什麼現象？", options: ["會有小氣泡往上冒出", "水會全部變成黑色", "海綿會沉到水底不動", "水溫會變得很燙"], answer: 0 },
-  { unit: "單元3｜空氣在哪裡", question: "把鼓鼓的塑膠袋壓入水中後再鬆開袋口，水裡會發生什麼變化？", options: ["水位會上升，水裡會有小氣泡", "水位會下降，沒有氣泡", "塑膠袋會自動沉下去", "水會變得濁濁的"], answer: 0 },
-  { unit: "單元3｜空氣在哪裡", question: "用打氣筒將空氣打入充滿水的杯子裡，杯子裡的水位會怎麼變化？", options: ["杯子裡的水位會下降", "杯子裡的水位會上升", "水位完全不會改變", "水會變成冰塊"], answer: 0 },
-  { unit: "單元3｜空氣在哪裡", question: "在空杯子底部塞入乾紙團，將杯子倒過來「垂直壓入水中」，紙團會怎樣？", options: ["紙團不會溼，因為杯子裡的空氣占有了空間", "紙團會全部溼掉", "紙團會自己掉進水裡", "杯子會裂開"], answer: 0 },
-  { unit: "單元3｜空氣在哪裡", question: "氣球、籃球、游泳圈充氣後會鼓起來，變成不同的形狀，這表示空氣除了占有空間外，還有什麼特性？", options: ["沒有固定形狀", "有固定圓形", "有固定甜甜圈形狀", "比石頭還要重"], answer: 0 },
-  { unit: "單元3｜空氣在哪裡", question: "夏天玩水用的「水上漂浮床」充氣後變得鼓鼓的，主要是利用空氣的什麼特性？", options: ["空氣占有空間且沒有固定形狀", "空氣有香味", "空氣會吸引磁鐵", "空氣有顏色"], answer: 0 },
-  { unit: "單元3｜空氣的壓縮", question: "用手壓一壓裝滿空氣的氣球，氣球會發生什麼變化？", options: ["氣球會因擠壓而變形", "氣球會變得像石頭一樣硬", "氣球會自己飛起來", "氣球會縮小不見"], answer: 0 },
-  { unit: "單元3｜空氣的壓縮", question: "將注射筒出口緊緊堵住，用力壓下活塞時，活塞會怎麼移動？", options: ["活塞會向下移動（筒內空氣被壓縮了）", "活塞完全不會動", "活塞會往上彈飛", "注射筒會裝滿水"], answer: 0 },
-  { unit: "單元3｜空氣的壓縮", question: "承上題，堵住注射筒出口壓下活塞後，只要「停止壓注射筒（放開活塞）」，活塞會怎樣？", options: ["活塞會回到原來的位置", "活塞會停在最下面不動", "活塞會掉出來", "空氣會全部不見"], answer: 0 },
-  { unit: "單元3｜空氣的壓縮", question: "製作「簡易空氣發射器」時，把注射筒前端插在胡蘿蔔片上，用力向前推活塞，胡蘿蔔塊為什麼會發射出去？", options: ["利用空氣會流動、占有空間、可以被壓縮的特性", "胡蘿蔔自己有磁力", "活塞直接撞到胡蘿蔔", "胡蘿蔔變輕了"], answer: 0 },
-  { unit: "單元3｜空氣流動形成風", question: "自然界中的「風」是怎麼形成的？", options: ["空氣流動會形成風", "大樹搖動產生風", "太陽照射產生風", "雲朵碰撞產生風"], answer: 0 },
-  { unit: "單元3｜空氣流動形成風", question: "推動裝滿空氣的注射筒活塞時，注射筒前端的紙條為什麼會飄動？", options: ["筒內空氣受擠壓後從筒口流出形成風", "紙條被磁鐵吸住了", "注射筒在發熱", "紙條自己會動"], answer: 0 },
-  { unit: "單元3｜空氣流動形成風", question: "我們可以觀察周圍物體隨風飄動的現象來知道什麼？", options: ["可以知道風的強弱", "可以知道現在幾點鐘", "可以知道氣溫幾度", "可以知道明天會不會下雨"], answer: 0 },
-  { unit: "單元3｜空氣流動形成風", question: "下列哪一種觀察方法「不能」幫助我們判斷風的強弱？", options: ["看石頭的顏色深淺", "看頭髮飄揚的高度", "看旗子飄揚的高度", "看風車轉動的快慢"], answer: 0 },
-  { unit: "單元3｜空氣流動形成風", question: "比較「風較弱」和「風較強」時旗子的樣子，下列哪一項敘述正確？", options: ["旗子飄得越高，表示空氣流動得越快，風越強", "旗子垂下來時，表示風越強", "風較弱時旗子會飄得比風較強時更高", "風的強弱不會影響旗子"], answer: 0 },
-  { unit: "單元3｜空氣流動形成風", question: "拿著紙風車在操場上活動，想要讓風車轉得更快，應該怎麼做？", options: ["拿著風車快速往前跑，讓空氣流動變快", "站在原地一動也不動", "躲在沒有風的牆角", "把風車葉片折起來"], answer: 0 },
-  { unit: "單元3｜乾淨空氣重要嗎", question: "哪兩種生物需要空氣才能生存？", options: ["動物和植物都需要空氣才能生存", "只有動物需要，植物不需要", "只有植物需要，動物不需要", "動物和植物都不需要空氣"], answer: 0 },
-  { unit: "單元3｜乾淨空氣重要嗎", question: "游泳圈充氣後可以幫助我們浮在水面上，這是因為充氣後的游泳圈有助於什麼？", options: ["有助於浮力", "有助於磁力", "有助於保暖", "有助於發光"], answer: 0 },
-  { unit: "單元3｜乾淨空氣重要嗎", question: "課本中提到的「蒲公英」，是利用什麼力量幫助它把種子傳播到遠方？", options: ["風力", "水力", "磁力", "電力"], answer: 0 },
-  { unit: "單元3｜乾淨空氣重要嗎", question: "下列哪一項是人們在生活中利用「風力」的例子？", options: ["風力能推動風帆在海上航行", "用電鍋煮白飯", "用磁鐵吸起迴紋針", "用鉛筆寫字"], answer: 0 },
-  { unit: "單元3｜乾淨空氣重要嗎", question: "為了維護空氣清新、乾淨，出門時採用哪一種環保低汙染的做法最好？", options: ["長程盡量搭乘大眾運輸工具，短程步行或騎腳踏車", "不管去哪裡都請家人開汽車接送", "在空地隨意燃燒垃圾和落葉", "整天開著冷氣並打開窗戶"], answer: 0 },
-  { unit: "單元3｜乾淨空氣重要嗎", question: "如果空氣受到汙染、品質變差，會帶來什麼影響？", options: ["會影響動物和植物的生存與健康", "對生物完全沒有任何影響", "會讓風車轉得更快", "會讓氣球變得更有彈性"], answer: 0 }
+  { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "空氣充滿在我們生活周遭，關於空氣的特徵，下列哪一項敘述正確？", options: ["沒有顏色、沒有氣味，看不到也摸不到", "有淡淡的藍色，聞起來香香的", "有固定的方形形狀", "只有吹風時才存在"], answer: 0 },
+  { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "打開塑膠袋在空中揮一下再抓緊袋口，袋子會變得鼓鼓的，這證明空氣具有什麼特性？", options: ["空氣占有空間", "空氣有顏色", "空氣會發光", "空氣有固定形狀"], answer: 0 },
+  { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "一手捏住裝滿空氣的塑膠袋袋口，另一手用力擠壓塑膠袋，會發現什麼現象？", options: ["袋口會有漏氣的聲音", "塑膠袋會結冰", "袋子裡會跑出水來", "塑膠袋會變成紅色"], answer: 0 },
+  { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "把粉筆、磚塊、海綿、抹布等有隙縫的物品放入水中擠壓，會看到什麼現象？", options: ["會有小氣泡往上冒出", "水會全部變成黑色", "海綿會沉到水底不動", "水溫會變得很燙"], answer: 0 },
+  { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "把鼓鼓的塑膠袋壓入水中後再鬆開袋口，水裡會發生什麼變化？", options: ["水位會上升，水裡會有小氣泡", "水位會下降，沒有氣泡", "塑膠袋會自動沉下去", "水會變得濁濁的"], answer: 0 },
+  { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "用打氣筒將空氣打入充滿水的杯子裡，杯子裡的水位會怎麼變化？", options: ["杯子裡的水位會下降", "杯子裡的水位會上升", "水位完全不會改變", "水會變成冰塊"], answer: 0 },
+  { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "在空杯子底部塞入乾紙團，將杯子倒過來「垂直壓入水中」，紙團會怎樣？", options: ["紙團不會溼，因為杯子裡的空氣占有了空間", "紙團會全部溼掉", "紙團會自己掉進水裡", "杯子會裂開"], answer: 0 },
+  { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "氣球、籃球、游泳圈充氣後會鼓起來，變成不同的形狀，這表示空氣除了占有空間外，還有什麼特性？", options: ["沒有固定形狀", "有固定圓形", "有固定甜甜圈形狀", "比石頭還要重"], answer: 0 },
+  { group: "活動一", unit: "單元3｜活動一：空氣在哪裡", question: "夏天玩水用的「水上漂浮床」充氣後變得鼓鼓的，主要是利用空氣的什麼特性？", options: ["空氣占有空間且沒有固定形狀", "空氣有香味", "空氣會吸引磁鐵", "空氣有顏色"], answer: 0 },
+  { group: "活動二", unit: "單元3｜活動二：空氣的壓縮", question: "用手壓一壓裝滿空氣的氣球，氣球會發生什麼變化？", options: ["氣球會因擠壓而變形", "氣球會變得像石頭一樣硬", "氣球會自己飛起來", "氣球會縮小不見"], answer: 0 },
+  { group: "活動二", unit: "單元3｜活動二：空氣的壓縮", question: "將注射筒出口緊緊堵住，用力壓下活塞時，活塞會怎麼移動？", options: ["活塞會向下移動（筒內空氣被壓縮了）", "活塞完全不會動", "活塞會往上彈飛", "注射筒會裝滿水"], answer: 0 },
+  { group: "活動二", unit: "單元3｜活動二：空氣的壓縮", question: "承上題，堵住注射筒出口壓下活塞後，只要「停止壓注射筒（放開活塞）」，活塞會怎樣？", options: ["活塞會回到原來的位置", "活塞會停在最下面不動", "活塞會掉出來", "空氣會全部不見"], answer: 0 },
+  { group: "活動二", unit: "單元3｜活動二：空氣的壓縮", question: "製作「簡易空氣發射器」時，把注射筒前端插在胡蘿蔔片上，用力向前推活塞，胡蘿蔔塊為什麼會發射出去？", options: ["利用空氣會流動、占有空間、可以被壓縮的特性", "胡蘿蔔自己有磁力", "活塞直接撞到胡蘿蔔", "胡蘿蔔變輕了"], answer: 0 },
+  { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "自然界中的「風」是怎麼形成的？", options: ["空氣流動會形成風", "大樹搖動產生風", "太陽照射產生風", "雲朵碰撞產生風"], answer: 0 },
+  { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "推動裝滿空氣的注射筒活塞時，注射筒前端的紙條為什麼會飄動？", options: ["筒內空氣受擠壓後從筒口流出形成風", "紙條被磁鐵吸住了", "注射筒在發熱", "紙條自己會動"], answer: 0 },
+  { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "我們可以觀察周圍物體隨風飄動的現象來知道什麼？", options: ["可以知道風的強弱", "可以知道現在幾點鐘", "可以知道氣溫幾度", "可以知道明天會不會下雨"], answer: 0 },
+  { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "下列哪一種觀察方法「不能」幫助我們判斷風的強弱？", options: ["看石頭的顏色深淺", "看頭髮飄揚的高度", "看旗子飄揚的高度", "看風車轉動的快慢"], answer: 0 },
+  { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "比較「風較弱」和「風較強」時旗子的樣子，下列哪一項敘述正確？", options: ["旗子飄得越高，表示空氣流動得越快，風越強", "旗子垂下來時，表示風越強", "風較弱時旗子會飄得比風較強時更高", "風的強弱不會影響旗子"], answer: 0 },
+  { group: "活動二", unit: "單元3｜活動二：空氣流動形成風", question: "拿著紙風車在操場上活動，想要讓風車轉得更快，應該怎麼做？", options: ["拿著風車快速往前跑，讓空氣流動變快", "站在原地一動也不動", "躲在沒有風的牆角", "把風車葉片折起來"], answer: 0 },
+  { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "哪兩種生物需要空氣才能生存？", options: ["動物和植物都需要空氣才能生存", "只有動物需要，植物不需要", "只有植物需要，動物不需要", "動物和植物都不需要空氣"], answer: 0 },
+  { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "游泳圈充氣後可以幫助我們浮在水面上，這是因為充氣後的游泳圈有助於什麼？", options: ["有助於浮力", "有助於磁力", "有助於保暖", "有助於發光"], answer: 0 },
+  { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "課本中提到的「蒲公英」，是利用什麼力量幫助它把種子傳播到遠方？", options: ["風力", "水力", "磁力", "電力"], answer: 0 },
+  { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "下列哪一項是人們在生活中利用「風力」的例子？", options: ["風力能推動風帆在海上航行", "用電鍋煮白飯", "用磁鐵吸起迴紋針", "用鉛筆寫字"], answer: 0 },
+  { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "為了維護空氣清新、乾淨，出門時採用哪一種環保低汙染的做法最好？", options: ["長程盡量搭乘大眾運輸工具，短程步行或騎腳踏車", "不管去哪裡都請家人開汽車接送", "在空地隨意燃燒垃圾和落葉", "整天開著冷氣並打開窗戶"], answer: 0 },
+  { group: "活動三", unit: "單元3｜活動三：乾淨空氣重要嗎", question: "如果空氣受到汙染、品質變差，會帶來什麼影響？", options: ["會影響動物和植物的生存與健康", "對生物完全沒有任何影響", "會讓風車轉得更快", "會讓氣球變得更有彈性"], answer: 0 }
 ];
 
 // ================= 元素小精靈 SVG 圖庫 =================
@@ -71,7 +71,7 @@ const SPRITES = {
   `
 };
 
-// ================= 內建網頁合成器音效與背景音樂（含 iOS Safari 強制解鎖） =================
+// ================= 內建網頁合成器音效與背景音樂（支援殘血加速與暫停凍結） =================
 class SoundFX {
   constructor() {
     this.enabled = true;
@@ -80,6 +80,7 @@ class SoundFX {
     this.bgmTimer = null;
     this.bgmStep = 0;
     this.isBgmPlaying = false;
+    this.currentTempo = 250;
   }
 
   init() {
@@ -122,10 +123,10 @@ class SoundFX {
     osc.stop(this.ctx.currentTime + delay + duration);
   }
 
-  // 輕快學院風對戰背景旋律（16 拍循環，音量輕柔不干擾讀題）
-  startBgm() {
+  startBgm(tempo = 250) {
     this.stopBgm();
     this.isBgmPlaying = true;
+    this.currentTempo = tempo;
     if (!this.enabled) return;
     this.init();
 
@@ -136,14 +137,20 @@ class SoundFX {
       [523.25, 130.81], [587.33, 0], [659.25, 196.00], [0, 0]
     ];
 
-    this.bgmStep = 0;
     this.bgmTimer = setInterval(() => {
-      if (!this.enabled || !this.isBgmPlaying) return;
+      if (!this.enabled || !this.isBgmPlaying || state.isPaused) return;
       const [lead, bass] = melody[this.bgmStep % melody.length];
-      if (lead > 0) this.playTone(lead, "triangle", 0.22, 0, 0.045);
-      if (bass > 0) this.playTone(bass, "sine", 0.25, 0, 0.055);
+      if (lead > 0) this.playTone(lead, "triangle", 0.2, 0, 0.042);
+      if (bass > 0) this.playTone(bass, "sine", 0.22, 0, 0.052);
       this.bgmStep += 1;
-    }, 250);
+    }, tempo);
+  }
+
+  setBgmFast(isFast) {
+    const targetTempo = isFast ? 185 : 250;
+    if (this.isBgmPlaying && this.currentTempo !== targetTempo) {
+      this.startBgm(targetTempo);
+    }
   }
 
   stopBgm() {
@@ -189,12 +196,20 @@ class SoundFX {
 
 const sfx = new SoundFX();
 
-// ================= 取得題庫（優先讀取外部 questions.js，否則自動使用內建題庫） =================
-function getQuestionBank() {
-  if (typeof window.QUESTIONS !== "undefined" && Array.isArray(window.QUESTIONS) && window.QUESTIONS.length > 0) {
-    return window.QUESTIONS;
-  }
-  return BUILTIN_QUESTIONS;
+// ================= 取得題庫與單元篩選 =================
+function getFilteredQuestionBank() {
+  const rawBank = (typeof window.QUESTIONS !== "undefined" && Array.isArray(window.QUESTIONS) && window.QUESTIONS.length > 0)
+    ? window.QUESTIONS
+    : BUILTIN_QUESTIONS;
+
+  if (state.selectedUnit === "ALL") return rawBank;
+
+  const filtered = rawBank.filter((q) => {
+    const u = `${q.group || ""} ${q.unit || ""}`;
+    return u.includes(state.selectedUnit);
+  });
+
+  return filtered.length > 0 ? filtered : rawBank;
 }
 
 // ================= 遊戲狀態與核心參數 =================
@@ -204,8 +219,13 @@ const PARRY_COUNTER_DAMAGE = 10;
 
 const state = {
   maxHp: 200,
-  isIpadMode: false,
+  selectedUnit: "ALL",
+  gameMode: "board", // "board" | "ipad" | "solo"
   isPlaying: false,
+  isPaused: false,
+  homeConfirmTimer: null,
+  botTimer: null,
+  wrongLogs: [],
   players: {
     blue: { hp: 200, combo: 0, locked: false, currentQ: null },
     red: { hp: 200, combo: 0, locked: false, currentQ: null }
@@ -224,6 +244,17 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("touchstart", () => sfx.init(), { once: true });
   document.addEventListener("pointerdown", () => sfx.init(), { once: true });
 
+  // 單元活動篩選器
+  document.querySelectorAll("#unit-filters .filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      sfx.init();
+      document.querySelectorAll("#unit-filters .filter-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.selectedUnit = btn.dataset.unit;
+    });
+  });
+
+  // 血量設定
   document.querySelectorAll("#hp-options .pill-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       sfx.init();
@@ -233,47 +264,130 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  document.getElementById("start-board-mode").addEventListener("click", () => startGame(false));
-  document.getElementById("start-ipad-mode").addEventListener("click", () => startGame(true));
+  // 遊戲模式啟動
+  document.getElementById("start-board-mode").addEventListener("click", () => startGame("board"));
+  document.getElementById("start-ipad-mode").addEventListener("click", () => startGame("ipad"));
+  document.getElementById("start-solo-mode").addEventListener("click", () => startGame("solo"));
 
+  // 音效開關
   const btnSound = document.getElementById("btn-sound");
   btnSound.addEventListener("click", () => {
     sfx.enabled = !sfx.enabled;
     btnSound.textContent = sfx.enabled ? "🔊 音效：開" : "🔇 音效：關";
     if (sfx.enabled) {
       sfx.attack();
-      if (state.isPlaying) sfx.startBgm();
+      if (state.isPlaying && !state.isPaused) sfx.startBgm(sfx.currentTempo);
     } else {
       sfx.stopBgm();
     }
   });
 
-  document.getElementById("btn-home").addEventListener("click", returnToLobby);
+  // 老師暫停講解按鈕
+  document.getElementById("btn-pause").addEventListener("click", () => togglePause(true));
+  document.getElementById("btn-resume").addEventListener("click", () => togglePause(false));
+
+  // 回大廳防誤觸機制（3秒內連按兩次才返回）
+  const btnHome = document.getElementById("btn-home");
+  btnHome.addEventListener("click", () => {
+    if (btnHome.dataset.confirm === "1") {
+      resetHomeBtn();
+      returnToLobby();
+    } else {
+      btnHome.dataset.confirm = "1";
+      btnHome.textContent = "⚠️ 再按一次回大廳";
+      btnHome.style.borderColor = "#f59e0b";
+      btnHome.style.color = "#fde047";
+      state.homeConfirmTimer = setTimeout(resetHomeBtn, 3000);
+    }
+  });
+
   document.getElementById("btn-back-lobby").addEventListener("click", returnToLobby);
-  document.getElementById("btn-rematch").addEventListener("click", () => startGame(state.isIpadMode));
+  document.getElementById("btn-rematch").addEventListener("click", () => startGame(state.gameMode));
 });
+
+function resetHomeBtn() {
+  const btnHome = document.getElementById("btn-home");
+  clearTimeout(state.homeConfirmTimer);
+  btnHome.dataset.confirm = "0";
+  btnHome.textContent = "🏠 回大廳";
+  btnHome.style.borderColor = "";
+  btnHome.style.color = "";
+}
+
+function togglePause(pauseState) {
+  if (!state.isPlaying) return;
+  state.isPaused = pauseState;
+  document.getElementById("pause-overlay").classList.toggle("hidden", !pauseState);
+
+  if (pauseState) {
+    // 暫停時凍結進行中的防禦倒數計時器
+    if (state.pendingAttack) {
+      clearTimeout(state.pendingAttack.timerId);
+      cancelAnimationFrame(state.pendingAttack.rafId);
+      state.pendingAttack.pausedRemaining = Math.max(
+        300,
+        PARRY_WINDOW_MS - (performance.now() - state.pendingAttack.startTime)
+      );
+    }
+  } else {
+    // 恢復對戰
+    if (state.pendingAttack && state.pendingAttack.pausedRemaining) {
+      const { defender, pausedRemaining } = state.pendingAttack;
+      state.pendingAttack.startTime = performance.now() - (PARRY_WINDOW_MS - pausedRemaining);
+      const barFill = document.getElementById(`parry-fill-${defender}`);
+
+      const updateBar = (now) => {
+        if (!state.pendingAttack || state.pendingAttack.defender !== defender || state.isPaused) return;
+        const elapsed = now - state.pendingAttack.startTime;
+        const pct = Math.max(0, 100 - (elapsed / PARRY_WINDOW_MS) * 100);
+        barFill.style.width = `${pct}%`;
+        if (pct > 0) state.pendingAttack.rafId = requestAnimationFrame(updateBar);
+      };
+
+      state.pendingAttack.rafId = requestAnimationFrame(updateBar);
+      state.pendingAttack.timerId = setTimeout(() => resolvePendingDamage(), pausedRemaining);
+    }
+  }
+}
 
 function switchScreen(screenId) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
   document.getElementById(screenId).classList.add("active");
-  document.getElementById("btn-home").classList.toggle("hidden", screenId === "lobby-screen");
+  const isBattle = screenId === "battle-screen";
+  document.getElementById("btn-home").classList.toggle("hidden", !isBattle);
+  document.getElementById("btn-pause").classList.toggle("hidden", !isBattle);
 }
 
 function returnToLobby() {
   clearPendingAttack();
+  clearInterval(state.botTimer);
   sfx.stopBgm();
   state.isPlaying = false;
+  state.isPaused = false;
+  document.getElementById("pause-overlay").classList.add("hidden");
+  resetHomeBtn();
   switchScreen("lobby-screen");
 }
 
-function startGame(isIpadMode) {
+function startGame(mode) {
   sfx.init();
   clearPendingAttack();
-  state.isIpadMode = isIpadMode;
+  clearInterval(state.botTimer);
+  resetHomeBtn();
+
+  state.gameMode = mode;
   state.isPlaying = true;
+  state.isPaused = false;
+  state.wrongLogs = [];
+  document.getElementById("pause-overlay").classList.add("hidden");
 
   const container = document.getElementById("players-container");
-  container.classList.toggle("ipad-mode", isIpadMode);
+  container.classList.toggle("ipad-mode", mode === "ipad");
+
+  const redTitle = document.getElementById("red-team-title");
+  redTitle.innerHTML = mode === "solo"
+    ? `🤖 電腦火精靈 <span class="combo-tag" id="combo-red"></span>`
+    : `🔴 陽光火精靈 <span class="combo-tag" id="combo-red"></span>`;
 
   ["blue", "red"].forEach((team) => {
     state.players[team] = { hp: state.maxHp, combo: 0, locked: false, currentQ: null };
@@ -282,18 +396,47 @@ function startGame(isIpadMode) {
     cdEl.textContent = "❄️ 猜錯破防中（無法防禦）";
     cdEl.classList.add("hidden");
     document.getElementById(`parry-alert-${team}`).classList.add("hidden");
+    document.getElementById(`sweat-${team}`).classList.add("hidden");
     updateHpUI(team);
     updateComboUI(team);
     loadNextQuestion(team);
   });
 
+  // 單人練習模式：電腦每 6.5 秒自動答對出招一次，供學生練習讀題與彈反
+  if (mode === "solo") {
+    state.botTimer = setInterval(() => {
+      if (!state.isPlaying || state.isPaused || state.players.red.locked) return;
+      triggerBotAction();
+    }, 6500);
+  }
+
   switchScreen("battle-screen");
-  sfx.startBgm();
+  sfx.startBgm(250);
 }
 
-// ================= 題庫抽題與渲染 =================
+function triggerBotAction() {
+  const qObj = state.players.red.currentQ;
+  if (!qObj) return;
+  const correctIdx = qObj.shuffledOptions.findIndex((o) => o.isCorrect);
+  const btns = document.querySelectorAll("#options-red .opt-btn");
+  if (btns[correctIdx]) {
+    handleAnswer("red", correctIdx, qObj.shuffledOptions[correctIdx].text, btns[correctIdx]);
+  }
+}
+
+// ================= 題庫抽題、選項洗牌與關鍵字高亮 =================
+function formatQuestionWithHighlights(text) {
+  const keywords = ["不會", "無法", "不能", "沒有", "垂直壓入", "停止壓", "錯誤", "正確", "下降", "上升"];
+  let escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  keywords.forEach((kw) => {
+    const regex = new RegExp(kw, "g");
+    escaped = escaped.replace(regex, `<span class="kw-highlight">${kw}</span>`);
+  });
+  return escaped;
+}
+
 function getRandomQuestion(team) {
-  const bank = getQuestionBank();
+  const bank = getFilteredQuestionBank();
   if (state.usedIndices[team].length >= bank.length) {
     state.usedIndices[team] = [];
   }
@@ -310,31 +453,45 @@ function loadNextQuestion(team) {
   if (!state.isPlaying) return;
   const rawQ = getRandomQuestion(team);
 
-  const unitText = rawQ.unit || rawQ.category || rawQ.chapter || "康軒三年級自然";
-  const questionText = rawQ.question || rawQ.q || rawQ.title || "";
+  const unitText = rawQ.unit || rawQ.category || "單元3｜奇妙的空氣";
+  const questionText = rawQ.question || rawQ.q || "";
   const optionsList = rawQ.options || rawQ.choices || [];
-  const answerVal = rawQ.answer !== undefined ? rawQ.answer : (rawQ.ans !== undefined ? rawQ.ans : rawQ.correct);
+  const answerVal = rawQ.answer !== undefined ? rawQ.answer : 0;
+
+  // 建立帶正解標記的選項陣列並隨機洗牌（Fisher-Yates Shuffle）
+  const pairedOptions = optionsList.map((opt, idx) => ({
+    text: opt,
+    isCorrect: typeof answerVal === "number" ? idx === answerVal : String(opt).trim() === String(answerVal).trim()
+  }));
+
+  for (let i = pairedOptions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pairedOptions[i], pairedOptions[j]] = [pairedOptions[j], pairedOptions[i]];
+  }
+
+  const correctOptionObj = pairedOptions.find((o) => o.isCorrect);
 
   state.players[team].currentQ = {
     unit: unitText,
     question: questionText,
-    options: optionsList,
-    answer: answerVal
+    shuffledOptions: pairedOptions,
+    correctText: correctOptionObj ? correctOptionObj.text : ""
   };
 
   document.getElementById(`q-unit-${team}`).textContent = `📘 ${unitText}`;
-  document.getElementById(`q-text-${team}`).textContent = questionText;
+  document.getElementById(`q-text-${team}`).innerHTML = formatQuestionWithHighlights(questionText);
 
   const grid = document.getElementById(`options-${team}`);
   grid.innerHTML = "";
 
-  optionsList.forEach((optText, index) => {
+  pairedOptions.forEach((optObj, index) => {
     const btn = document.createElement("button");
     btn.className = "opt-btn";
-    btn.textContent = optText;
+    btn.textContent = optObj.text;
     btn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      handleAnswer(team, index, optText, btn);
+      if (state.gameMode === "solo" && team === "red") return; // 單人模式禁止玩家代按電腦面板
+      handleAnswer(team, index, optObj.text, btn);
     });
     grid.appendChild(btn);
   });
@@ -342,19 +499,27 @@ function loadNextQuestion(team) {
 
 // ================= 答題、破防直擊與 2.5 秒精準防禦判定 =================
 function handleAnswer(team, selectedIndex, selectedText, btnElement) {
-  if (!state.isPlaying || state.players[team].locked) return;
+  if (!state.isPlaying || state.isPaused || state.players[team].locked) return;
 
   const qObj = state.players[team].currentQ;
-  const isCorrect =
-    typeof qObj.answer === "number"
-      ? selectedIndex === qObj.answer
-      : String(selectedText).trim() === String(qObj.answer).trim();
+  const chosen = qObj.shuffledOptions[selectedIndex];
+  const isCorrect = chosen ? chosen.isCorrect : false;
 
   if (!isCorrect) {
     sfx.wrong();
     btnElement.classList.add("wrong-flash");
     state.players[team].combo = 0;
     updateComboUI(team);
+
+    // 紀錄錯題供結算畫面老師講解（去重複）
+    if (!state.wrongLogs.some((item) => item.question === qObj.question)) {
+      state.wrongLogs.push({
+        teamLabel: team === "blue" ? "🔵藍隊" : "🔴紅隊",
+        question: qObj.question,
+        correctAnswer: qObj.correctText
+      });
+    }
+
     triggerCooldown(team, 1500);
     return;
   }
@@ -362,14 +527,13 @@ function handleAnswer(team, selectedIndex, selectedText, btnElement) {
   btnElement.classList.add("correct-flash");
   const opponent = team === "blue" ? "red" : "blue";
 
-  // 若正被對手攻擊（且自己未在冷卻中），答對觸發完美彈反
+  // 遭攻擊時答對（且未處於破防冷卻），觸發完美彈反
   if (state.pendingAttack && state.pendingAttack.defender === team) {
     executeParryCounter(team, opponent);
     setTimeout(() => loadNextQuestion(team), 250);
     return;
   }
 
-  // 若自己上一發攻擊還在飛行中又再次答對，先結算上一發傷害
   if (state.pendingAttack && state.pendingAttack.attacker === team) {
     resolvePendingDamage();
   }
@@ -384,7 +548,7 @@ function handleAnswer(team, selectedIndex, selectedText, btnElement) {
   playFighterAnim(team, `anim-attack-${team}`);
   fireProjectile(`fire-${team}`);
 
-  // 【新規則】若對手目前正處於答錯冷卻中（破防狀態），無法防禦，直接命中並結算全額傷害！
+  // 破防直擊判定：對手在冷卻中無法防禦，直接命中
   if (state.players[opponent].locked) {
     showFloatingText(team, `⚡ 破防直擊！(${damage})`);
     setTimeout(() => {
@@ -399,7 +563,6 @@ function handleAnswer(team, selectedIndex, selectedText, btnElement) {
     return;
   }
 
-  // 常態狀態：開啟 2.5 秒防禦窗口
   showFloatingText(team, bonus > 0 ? `連擊蓄力！(${damage})` : `出招！(2.5秒防禦窗)`);
   startDefenseWindow(team, opponent, damage);
 
@@ -418,7 +581,7 @@ function startDefenseWindow(attacker, defender, damage) {
   const startTime = performance.now();
 
   const updateBar = (now) => {
-    if (!state.pendingAttack || state.pendingAttack.defender !== defender) return;
+    if (!state.pendingAttack || state.pendingAttack.defender !== defender || state.isPaused) return;
     const elapsed = now - startTime;
     const pct = Math.max(0, 100 - (elapsed / PARRY_WINDOW_MS) * 100);
     barFill.style.width = `${pct}%`;
@@ -473,11 +636,20 @@ function executeParryCounter(defender, attacker) {
   }, 260);
 }
 
-// ================= 血量、冷卻與視覺特效輔助 =================
+// ================= 血量、危機表情與 BGM 加速 =================
 function applyDamage(targetTeam, amount) {
   if (!state.isPlaying) return;
   state.players[targetTeam].hp = Math.max(0, state.players[targetTeam].hp - amount);
   updateHpUI(targetTeam);
+
+  // 任一方血量低於 35% 時觸發緊張冷汗與背景音樂加速
+  const isLowHp =
+    state.players.blue.hp <= state.maxHp * 0.35 ||
+    state.players.red.hp <= state.maxHp * 0.35;
+
+  document.getElementById("sweat-blue").classList.toggle("hidden", state.players.blue.hp > state.maxHp * 0.35);
+  document.getElementById("sweat-red").classList.toggle("hidden", state.players.red.hp > state.maxHp * 0.35);
+  sfx.setBgmFast(isLowHp);
 
   if (state.players[targetTeam].hp <= 0) {
     const winner = targetTeam === "blue" ? "red" : "blue";
@@ -533,8 +705,10 @@ function showFloatingText(team, msg) {
   el.classList.add("anim-float");
 }
 
+// ================= 結算與錯題回顧清單渲染 =================
 function endGame(winnerTeam) {
   clearPendingAttack();
+  clearInterval(state.botTimer);
   sfx.stopBgm();
   state.isPlaying = false;
   sfx.win();
@@ -544,12 +718,28 @@ function endGame(winnerTeam) {
     titleEl.textContent = "🔵 磁力水精靈 獲勝！";
     titleEl.style.color = "#38bdf8";
   } else {
-    titleEl.textContent = "🔴 陽光火精靈 獲勝！";
+    titleEl.textContent = state.gameMode === "solo" ? "🤖 電腦火精靈 獲勝！" : "🔴 陽光火精靈 獲勝！";
     titleEl.style.color = "#fb923c";
   }
 
   document.getElementById("winner-stats").textContent =
     `對戰規模：${state.maxHp} HP｜冷靜讀題、避免破防是致勝關鍵！`;
+
+  // 渲染本局錯題回顧清單
+  const reviewListEl = document.getElementById("wrong-review-list");
+  if (state.wrongLogs.length === 0) {
+    reviewListEl.innerHTML = `<div class="wrong-item" style="color: #4ade80; text-align: center;">🎉 太厲害了！本局雙方零答錯，全數精準命中！</div>`;
+  } else {
+    reviewListEl.innerHTML = state.wrongLogs
+      .map(
+        (log, i) => `
+        <div class="wrong-item">
+          <div><strong>${i + 1}. [${log.teamLabel}曾答錯]</strong> ${log.question}</div>
+          <div>👉 正確答案：<span class="wrong-ans-tag">${log.correctAnswer}</span></div>
+        </div>`
+      )
+      .join("");
+  }
 
   setTimeout(() => switchScreen("result-screen"), 600);
 }
