@@ -1,30 +1,30 @@
-// ================= 內建康軒版三年級自然題庫（保證 100% 載入） =================
+// ================= 內建單元3〈奇妙的空氣〉課本題庫（保證 100% 載入） =================
 const BUILTIN_QUESTIONS = [
-  { unit: "植物的身體", question: "大部分植物的哪一個部位通常長在土壤裡面，負責吸收水分和養分？", options: ["根", "莖", "葉", "花"], answer: 0 },
-  { unit: "植物的身體", question: "觀察葉子時，葉片上像線條一樣的紋路稱為什麼？", options: ["葉柄", "葉脈", "葉緣", "氣孔"], answer: 1 },
-  { unit: "植物的身體", question: "下列哪一種植物的莖細細軟軟的，需要攀爬在花架或牆壁上才能往上生長？", options: ["榕樹", "牽牛花", "向日葵", "咸豐草"], answer: 1 },
-  { unit: "植物的身體", question: "植物開花授粉之後，哪一個部位會漸漸長大並保護裡面的種子？", options: ["葉子", "根部", "果實", "樹皮"], answer: 2 },
-  { unit: "植物的身體", question: "我們平時吃的「紅蘿蔔」和「地瓜」，主要是食用植物的哪一個部位？", options: ["葉", "花", "果實", "根"], answer: 3 },
-  { unit: "神奇的磁力", question: "磁鐵哪一個部位的磁力最強？", options: ["正中央", "兩端（磁極）", "只有N極", "只有S極"], answer: 1 },
-  { unit: "神奇的磁力", question: "把兩塊磁鐵的「N極」和「N極」互相靠近時，會發生什麼現象？", options: ["互相吸引", "互相排斥", "沒有反應", "磁力消失"], answer: 1 },
-  { unit: "神奇的磁力", question: "下列哪一種物品「無法」被磁鐵吸引？", options: ["鐵製迴紋針", "鋼釘", "鋁製易開罐", "鐵尺"], answer: 2 },
-  { unit: "神奇的磁力", question: "如果把一塊長條形磁鐵從中間折斷成兩半，斷掉的兩塊磁鐵會變成怎樣？", options: ["一塊只有N極，一塊只有S極", "兩塊都同時有N極和S極", "完全失去磁力", "變成只能吸塑膠"], answer: 1 },
-  { unit: "神奇的磁力", question: "在磁鐵和迴紋針之間隔著一張薄紙片，磁鐵還能吸住迴紋針嗎？", options: ["可以，磁力能穿透薄紙片", "不可以，磁力會被擋住", "只有紅色磁鐵可以", "紙片會燒起來"], answer: 0 },
-  { unit: "空氣和風", question: "把裝有空氣的塑膠袋袋口綁緊用力壓，感覺鼓鼓的而且壓不扁，這證明空氣具有什麼特性？", options: ["空氣有顏色", "空氣占有空間", "空氣有味道", "空氣會發光"], answer: 1 },
-  { unit: "空氣和風", question: "「風」是怎麼形成的？", options: ["雲朵互相碰撞", "空氣流動形成的", "樹葉搖動產生的", "太陽照到地面"], answer: 1 },
-  { unit: "空氣和風", question: "在沒有風的教室裡點燃線香，煙會往哪一個方向飄？", options: ["筆直往上飄", "往地上沉下去", "往左邊水平吹", "完全不動"], answer: 0 },
-  { unit: "空氣和風", question: "當風向標指向「東方」時，代表現在吹的是什麼風？", options: ["西風", "東風", "南風", "北風"], answer: 1 },
-  { unit: "空氣和風", question: "把紙團塞進玻璃杯底，將杯子垂直倒扣壓入水中，紙團為什麼不會溼？", options: ["水進不去，因為杯子裡充滿空氣", "紙團有防水塗層", "水變成了冰塊", "杯底有破洞"], answer: 0 },
-  { unit: "水與溶解", question: "把食鹽放進水裡攪拌後，食鹽顆粒不見了且整杯水都變鹹，這種現象稱為什麼？", options: ["蒸發", "凝結", "溶解", "沉澱"], answer: 2 },
-  { unit: "水與溶解", question: "下列哪一種物質放進水裡攪拌後「不會」溶解？", options: ["白砂糖", "食鹽", "細沙子", "小蘇打粉"], answer: 2 },
-  { unit: "水與溶解", question: "想要讓方糖在水裡溶解得更快，下列哪一種方法「沒有」效果？", options: ["用湯匙攪拌", "改用熱水", "把方糖壓碎", "把杯子放進冰箱"], answer: 3 },
-  { unit: "水與溶解", question: "在同樣水量與溫度的條件下，不斷加入食鹽並攪拌，最後杯底出現無法再溶解的食鹽，代表什麼？", options: ["水壞掉了", "食鹽溶解已達到飽和（上限）", "湯匙不夠長", "水溫變太高"], answer: 1 },
-  { unit: "水與溶解", question: "水在什麼溫度下會結成固態的冰？", options: ["0℃（或 0℃ 以下）", "25℃", "50℃", "100℃"], answer: 0 },
-  { unit: "天氣與生活", question: "測量氣溫時，氣溫計應該放在哪裡測量最準確？", options: ["陽光直射的操場中央", "陰涼通風的地方", "密閉的書包裡面", "冷氣出風口正下方"], answer: 1 },
-  { unit: "天氣與生活", question: "讀取氣溫計的刻度時，眼睛的視線應該怎麼看？", options: ["從上往下俯視", "從下往上仰視", "與液柱頂端平視", "閉一隻眼斜看"], answer: 2 },
-  { unit: "天氣與生活", question: "天氣預報中常提到的「降雨機率 80%」，代表什麼意思？", options: ["今天有八成的機會會下雨", "雨量會達到 80 公分", "只有 80% 的地區看得到太陽", "晚上 8 點一定會下雨"], answer: 0 },
-  { unit: "天氣與生活", question: "測量雨量時，應該使用哪一種容器來收集雨水最準確？", options: ["上寬下窄的碗公", "平底直筒的容器", "口小底大的寶特瓶", "有破洞的塑膠籃"], answer: 1 },
-  { unit: "天氣與生活", question: "觀察天空中的雲量時，如果雲朵幾乎遮住了整個天空（雲量多且厚），這一天通常屬於什麼天氣？", options: ["晴天", "陰天", "下雪天", "颱風天"], answer: 1 }
+  { unit: "單元3｜空氣在哪裡", question: "空氣充滿在我們生活周遭，關於空氣的特徵，下列哪一項敘述正確？", options: ["沒有顏色、沒有氣味，看不到也摸不到", "有淡淡的藍色，聞起來香香的", "有固定的方形形狀", "只有吹風時才存在"], answer: 0 },
+  { unit: "單元3｜空氣在哪裡", question: "打開塑膠袋在空中揮一下再抓緊袋口，袋子會變得鼓鼓的，這證明空氣具有什麼特性？", options: ["空氣占有空間", "空氣有顏色", "空氣會發光", "空氣有固定形狀"], answer: 0 },
+  { unit: "單元3｜空氣在哪裡", question: "一手捏住裝滿空氣的塑膠袋袋口，另一手用力擠壓塑膠袋，會發現什麼現象？", options: ["袋口會有漏氣的聲音", "塑膠袋會結冰", "袋子裡會跑出水來", "塑膠袋會變成紅色"], answer: 0 },
+  { unit: "單元3｜空氣在哪裡", question: "把粉筆、磚塊、海綿、抹布等有隙縫的物品放入水中擠壓，會看到什麼現象？", options: ["會有小氣泡往上冒出", "水會全部變成黑色", "海綿會沉到水底不動", "水溫會變得很燙"], answer: 0 },
+  { unit: "單元3｜空氣在哪裡", question: "把鼓鼓的塑膠袋壓入水中後再鬆開袋口，水裡會發生什麼變化？", options: ["水位會上升，水裡會有小氣泡", "水位會下降，沒有氣泡", "塑膠袋會自動沉下去", "水會變得濁濁的"], answer: 0 },
+  { unit: "單元3｜空氣在哪裡", question: "用打氣筒將空氣打入充滿水的杯子裡，杯子裡的水位會怎麼變化？", options: ["杯子裡的水位會下降", "杯子裡的水位會上升", "水位完全不會改變", "水會變成冰塊"], answer: 0 },
+  { unit: "單元3｜空氣在哪裡", question: "在空杯子底部塞入乾紙團，將杯子倒過來「垂直壓入水中」，紙團會怎樣？", options: ["紙團不會溼，因為杯子裡的空氣占有了空間", "紙團會全部溼掉", "紙團會自己掉進水裡", "杯子會裂開"], answer: 0 },
+  { unit: "單元3｜空氣在哪裡", question: "氣球、籃球、游泳圈充氣後會鼓起來，變成不同的形狀，這表示空氣除了占有空間外，還有什麼特性？", options: ["沒有固定形狀", "有固定圓形", "有固定甜甜圈形狀", "比石頭還要重"], answer: 0 },
+  { unit: "單元3｜空氣在哪裡", question: "夏天玩水用的「水上漂浮床」充氣後變得鼓鼓的，主要是利用空氣的什麼特性？", options: ["空氣占有空間且沒有固定形狀", "空氣有香味", "空氣會吸引磁鐵", "空氣有顏色"], answer: 0 },
+  { unit: "單元3｜空氣的壓縮", question: "用手壓一壓裝滿空氣的氣球，氣球會發生什麼變化？", options: ["氣球會因擠壓而變形", "氣球會變得像石頭一樣硬", "氣球會自己飛起來", "氣球會縮小不見"], answer: 0 },
+  { unit: "單元3｜空氣的壓縮", question: "將注射筒出口緊緊堵住，用力壓下活塞時，活塞會怎麼移動？", options: ["活塞會向下移動（筒內空氣被壓縮了）", "活塞完全不會動", "活塞會往上彈飛", "注射筒會裝滿水"], answer: 0 },
+  { unit: "單元3｜空氣的壓縮", question: "承上題，堵住注射筒出口壓下活塞後，只要「停止壓注射筒（放開活塞）」，活塞會怎樣？", options: ["活塞會回到原來的位置", "活塞會停在最下面不動", "活塞會掉出來", "空氣會全部不見"], answer: 0 },
+  { unit: "單元3｜空氣的壓縮", question: "製作「簡易空氣發射器」時，把注射筒前端插在胡蘿蔔片上，用力向前推活塞，胡蘿蔔塊為什麼會發射出去？", options: ["利用空氣會流動、占有空間、可以被壓縮的特性", "胡蘿蔔自己有磁力", "活塞直接撞到胡蘿蔔", "胡蘿蔔變輕了"], answer: 0 },
+  { unit: "單元3｜空氣流動形成風", question: "自然界中的「風」是怎麼形成的？", options: ["空氣流動會形成風", "大樹搖動產生風", "太陽照射產生風", "雲朵碰撞產生風"], answer: 0 },
+  { unit: "單元3｜空氣流動形成風", question: "推動裝滿空氣的注射筒活塞時，注射筒前端的紙條為什麼會飄動？", options: ["筒內空氣受擠壓後從筒口流出形成風", "紙條被磁鐵吸住了", "注射筒在發熱", "紙條自己會動"], answer: 0 },
+  { unit: "單元3｜空氣流動形成風", question: "我們可以觀察周圍物體隨風飄動的現象來知道什麼？", options: ["可以知道風的強弱", "可以知道現在幾點鐘", "可以知道氣溫幾度", "可以知道明天會不會下雨"], answer: 0 },
+  { unit: "單元3｜空氣流動形成風", question: "下列哪一種觀察方法「不能」幫助我們判斷風的強弱？", options: ["看石頭的顏色深淺", "看頭髮飄揚的高度", "看旗子飄揚的高度", "看風車轉動的快慢"], answer: 0 },
+  { unit: "單元3｜空氣流動形成風", question: "比較「風較弱」和「風較強」時旗子的樣子，下列哪一項敘述正確？", options: ["旗子飄得越高，表示空氣流動得越快，風越強", "旗子垂下來時，表示風越強", "風較弱時旗子會飄得比風較強時更高", "風的強弱不會影響旗子"], answer: 0 },
+  { unit: "單元3｜空氣流動形成風", question: "拿著紙風車在操場上活動，想要讓風車轉得更快，應該怎麼做？", options: ["拿著風車快速往前跑，讓空氣流動變快", "站在原地一動也不動", "躲在沒有風的牆角", "把風車葉片折起來"], answer: 0 },
+  { unit: "單元3｜乾淨空氣重要嗎", question: "哪兩種生物需要空氣才能生存？", options: ["動物和植物都需要空氣才能生存", "只有動物需要，植物不需要", "只有植物需要，動物不需要", "動物和植物都不需要空氣"], answer: 0 },
+  { unit: "單元3｜乾淨空氣重要嗎", question: "游泳圈充氣後可以幫助我們浮在水面上，這是因為充氣後的游泳圈有助於什麼？", options: ["有助於浮力", "有助於磁力", "有助於保暖", "有助於發光"], answer: 0 },
+  { unit: "單元3｜乾淨空氣重要嗎", question: "課本中提到的「蒲公英」，是利用什麼力量幫助它把種子傳播到遠方？", options: ["風力", "水力", "磁力", "電力"], answer: 0 },
+  { unit: "單元3｜乾淨空氣重要嗎", question: "下列哪一項是人們在生活中利用「風力」的例子？", options: ["風力能推動風帆在海上航行", "用電鍋煮白飯", "用磁鐵吸起迴紋針", "用鉛筆寫字"], answer: 0 },
+  { unit: "單元3｜乾淨空氣重要嗎", question: "為了維護空氣清新、乾淨，出門時採用哪一種環保低汙染的做法最好？", options: ["長程盡量搭乘大眾運輸工具，短程步行或騎腳踏車", "不管去哪裡都請家人開汽車接送", "在空地隨意燃燒垃圾和落葉", "整天開著冷氣並打開窗戶"], answer: 0 },
+  { unit: "單元3｜乾淨空氣重要嗎", question: "如果空氣受到汙染、品質變差，會帶來什麼影響？", options: ["會影響動物和植物的生存與健康", "對生物完全沒有任何影響", "會讓風車轉得更快", "會讓氣球變得更有彈性"], answer: 0 }
 ];
 
 // ================= 元素小精靈 SVG 圖庫 =================
@@ -71,12 +71,15 @@ const SPRITES = {
   `
 };
 
-// ================= 內建網頁合成器音效（含 iOS Safari 強制解鎖） =================
+// ================= 內建網頁合成器音效與背景音樂（含 iOS Safari 強制解鎖） =================
 class SoundFX {
   constructor() {
     this.enabled = true;
     this.ctx = null;
     this.unlocked = false;
+    this.bgmTimer = null;
+    this.bgmStep = 0;
+    this.isBgmPlaying = false;
   }
 
   init() {
@@ -101,7 +104,7 @@ class SoundFX {
   }
 
   playTone(freq, type, duration, delay = 0, vol = 0.25) {
-    if (!this.enabled) return;
+    if (!this.enabled || !freq) return;
     this.init();
     if (!this.ctx) return;
 
@@ -119,30 +122,68 @@ class SoundFX {
     osc.stop(this.ctx.currentTime + delay + duration);
   }
 
+  // 輕快學院風對戰背景旋律（16 拍循環，音量輕柔不干擾讀題）
+  startBgm() {
+    this.stopBgm();
+    this.isBgmPlaying = true;
+    if (!this.enabled) return;
+    this.init();
+
+    const melody = [
+      [523.25, 130.81], [0, 0], [659.25, 130.81], [783.99, 0],
+      [659.25, 174.61], [523.25, 0], [587.33, 174.61], [659.25, 0],
+      [698.46, 196.00], [0, 0], [659.25, 196.00], [587.33, 0],
+      [523.25, 130.81], [587.33, 0], [659.25, 196.00], [0, 0]
+    ];
+
+    this.bgmStep = 0;
+    this.bgmTimer = setInterval(() => {
+      if (!this.enabled || !this.isBgmPlaying) return;
+      const [lead, bass] = melody[this.bgmStep % melody.length];
+      if (lead > 0) this.playTone(lead, "triangle", 0.22, 0, 0.045);
+      if (bass > 0) this.playTone(bass, "sine", 0.25, 0, 0.055);
+      this.bgmStep += 1;
+    }, 250);
+  }
+
+  stopBgm() {
+    this.isBgmPlaying = false;
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+  }
+
   attack() {
-    this.playTone(523.25, "triangle", 0.14, 0);
-    this.playTone(783.99, "sine", 0.2, 0.08);
+    this.playTone(523.25, "triangle", 0.14, 0, 0.26);
+    this.playTone(783.99, "sine", 0.2, 0.08, 0.26);
   }
 
   hit() {
-    this.playTone(150, "sawtooth", 0.24, 0, 0.28);
-    this.playTone(95, "square", 0.26, 0.08, 0.22);
+    this.playTone(150, "sawtooth", 0.24, 0, 0.3);
+    this.playTone(95, "square", 0.26, 0.08, 0.24);
+  }
+
+  guardBreakHit() {
+    this.playTone(196, "sawtooth", 0.14, 0, 0.32);
+    this.playTone(130.81, "square", 0.28, 0.06, 0.32);
+    this.playTone(82.41, "sawtooth", 0.32, 0.12, 0.28);
   }
 
   parry() {
-    this.playTone(1046.5, "sine", 0.16, 0, 0.28);
-    this.playTone(1318.5, "triangle", 0.22, 0.06, 0.28);
-    this.playTone(1567.98, "sine", 0.32, 0.12, 0.28);
+    this.playTone(1046.5, "sine", 0.16, 0, 0.3);
+    this.playTone(1318.5, "triangle", 0.22, 0.06, 0.3);
+    this.playTone(1567.98, "sine", 0.32, 0.12, 0.3);
   }
 
   wrong() {
-    this.playTone(220, "sawtooth", 0.16, 0, 0.2);
-    this.playTone(185, "sawtooth", 0.24, 0.12, 0.2);
+    this.playTone(220, "sawtooth", 0.16, 0, 0.22);
+    this.playTone(185, "sawtooth", 0.24, 0.12, 0.22);
   }
 
   win() {
     const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, i) => this.playTone(n, "triangle", 0.28, i * 0.12, 0.25));
+    notes.forEach((n, i) => this.playTone(n, "triangle", 0.28, i * 0.12, 0.28));
   }
 }
 
@@ -199,7 +240,12 @@ document.addEventListener("DOMContentLoaded", () => {
   btnSound.addEventListener("click", () => {
     sfx.enabled = !sfx.enabled;
     btnSound.textContent = sfx.enabled ? "🔊 音效：開" : "🔇 音效：關";
-    if (sfx.enabled) sfx.attack();
+    if (sfx.enabled) {
+      sfx.attack();
+      if (state.isPlaying) sfx.startBgm();
+    } else {
+      sfx.stopBgm();
+    }
   });
 
   document.getElementById("btn-home").addEventListener("click", returnToLobby);
@@ -215,6 +261,7 @@ function switchScreen(screenId) {
 
 function returnToLobby() {
   clearPendingAttack();
+  sfx.stopBgm();
   state.isPlaying = false;
   switchScreen("lobby-screen");
 }
@@ -231,7 +278,9 @@ function startGame(isIpadMode) {
   ["blue", "red"].forEach((team) => {
     state.players[team] = { hp: state.maxHp, combo: 0, locked: false, currentQ: null };
     state.usedIndices[team] = [];
-    document.getElementById(`cd-${team}`).classList.add("hidden");
+    const cdEl = document.getElementById(`cd-${team}`);
+    cdEl.textContent = "❄️ 猜錯破防中（無法防禦）";
+    cdEl.classList.add("hidden");
     document.getElementById(`parry-alert-${team}`).classList.add("hidden");
     updateHpUI(team);
     updateComboUI(team);
@@ -239,6 +288,7 @@ function startGame(isIpadMode) {
   });
 
   switchScreen("battle-screen");
+  sfx.startBgm();
 }
 
 // ================= 題庫抽題與渲染 =================
@@ -290,7 +340,7 @@ function loadNextQuestion(team) {
   });
 }
 
-// ================= 答題與 2.5 秒精準防禦判定 =================
+// ================= 答題、破防直擊與 2.5 秒精準防禦判定 =================
 function handleAnswer(team, selectedIndex, selectedText, btnElement) {
   if (!state.isPlaying || state.players[team].locked) return;
 
@@ -312,12 +362,14 @@ function handleAnswer(team, selectedIndex, selectedText, btnElement) {
   btnElement.classList.add("correct-flash");
   const opponent = team === "blue" ? "red" : "blue";
 
+  // 若正被對手攻擊（且自己未在冷卻中），答對觸發完美彈反
   if (state.pendingAttack && state.pendingAttack.defender === team) {
     executeParryCounter(team, opponent);
     setTimeout(() => loadNextQuestion(team), 250);
     return;
   }
 
+  // 若自己上一發攻擊還在飛行中又再次答對，先結算上一發傷害
   if (state.pendingAttack && state.pendingAttack.attacker === team) {
     resolvePendingDamage();
   }
@@ -331,8 +383,24 @@ function handleAnswer(team, selectedIndex, selectedText, btnElement) {
   sfx.attack();
   playFighterAnim(team, `anim-attack-${team}`);
   fireProjectile(`fire-${team}`);
-  showFloatingText(team, bonus > 0 ? `連擊蓄力！(${damage})` : `出招！(2.5秒防禦窗)`);
 
+  // 【新規則】若對手目前正處於答錯冷卻中（破防狀態），無法防禦，直接命中並結算全額傷害！
+  if (state.players[opponent].locked) {
+    showFloatingText(team, `⚡ 破防直擊！(${damage})`);
+    setTimeout(() => {
+      if (!state.isPlaying) return;
+      sfx.guardBreakHit();
+      playFighterAnim(opponent, "anim-hit");
+      showFloatingText(opponent, `💥 破防無法防禦！-${damage}`);
+      applyDamage(opponent, damage);
+    }, 240);
+
+    setTimeout(() => loadNextQuestion(team), 250);
+    return;
+  }
+
+  // 常態狀態：開啟 2.5 秒防禦窗口
+  showFloatingText(team, bonus > 0 ? `連擊蓄力！(${damage})` : `出招！(2.5秒防禦窗)`);
   startDefenseWindow(team, opponent, damage);
 
   setTimeout(() => loadNextQuestion(team), 250);
@@ -433,6 +501,7 @@ function updateComboUI(team) {
 function triggerCooldown(team, ms) {
   state.players[team].locked = true;
   const overlay = document.getElementById(`cd-${team}`);
+  overlay.textContent = "❄️ 猜錯破防中（無法防禦）";
   overlay.classList.remove("hidden");
 
   setTimeout(() => {
@@ -466,6 +535,7 @@ function showFloatingText(team, msg) {
 
 function endGame(winnerTeam) {
   clearPendingAttack();
+  sfx.stopBgm();
   state.isPlaying = false;
   sfx.win();
 
@@ -479,7 +549,7 @@ function endGame(winnerTeam) {
   }
 
   document.getElementById("winner-stats").textContent =
-    `對戰規模：${state.maxHp} HP｜冷靜讀題與護盾彈反發揮了關鍵作用！`;
+    `對戰規模：${state.maxHp} HP｜冷靜讀題、避免破防是致勝關鍵！`;
 
   setTimeout(() => switchScreen("result-screen"), 600);
 }
