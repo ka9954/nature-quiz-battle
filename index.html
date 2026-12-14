@@ -3,37 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>自然擂台賽 V3.2｜三年級康軒版自然對決</title>
-  <link rel="stylesheet" href="style.css?v=9" />
+  <title>自然擂台賽 V3.3｜三年級康軒版自然對決</title>
   <style>
-    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
-    .filter-btn { background: rgba(15, 23, 42, 0.7); border: 1.5px solid #475569; color: #cbd5e1; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; touch-action: manipulation; }
-    .filter-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: bold; box-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
-    .mode-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .primary-btn, .pill-btn, .icon-btn, .opt-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-    .purple-glow { background: linear-gradient(135deg, #7e22ce, #4f46e5); border: 1px solid #c084fc; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.35); }
-    .kw-highlight { color: #fde047; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
-    .pause-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(6px); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; padding: 20px; }
-    .pause-overlay.hidden { display: none; }
-    .sweat-badge { position: absolute; top: -8px; right: -6px; font-size: 1.4rem; animation: pulseSweat 0.8s infinite alternate; }
-    .sweat-badge.hidden { display: none; }
-    @keyframes pulseSweat { from { transform: translateY(0) scale(0.9); } to { transform: translateY(4px) scale(1.15); } }
-    .wrong-review-box { margin-top: 14px; max-height: 210px; overflow-y: auto; background: rgba(15, 23, 42, 0.75); border: 1px solid #334155; border-radius: 12px; padding: 10px 14px; text-align: left; }
-    .wrong-review-title { font-size: 0.95rem; font-weight: bold; color: #fbbf24; margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 4px; }
-    .wrong-item { font-size: 0.85rem; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #334155; color: #e2e8f0; line-height: 1.4; }
-    .wrong-item:last-child { border-bottom: none; margin-bottom: 0; }
-    .wrong-ans-tag { color: #4ade80; font-weight: bold; }
-  </style>
-</head>
-<body>
-  <!-- 全域頂部控制列 -->
-  <div class="top-controls">
-    <button id="btn-sound" type="button" class="icon-btn" title="音效開關">🔊 音效：開</button>
-    <button id="btn-pause" type="button" class="icon-btn hidden" title="老師暫停講解">⏸️ 暫停講解</button>
-    <button id="btn-home" type="button" class="icon-btn hidden" title="返回大廳">🏠 回大廳</button>
-  </div>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+    body { background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%); color: #f8fafc; min-height: 100dvh; overflow-x: hidden; }
+    .hidden { display: none !important; }
+    .primary-btn, .pill-btn, .icon-btn, .opt-btn, .filter-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; transition: transform 0.12s, box-shadow 0.2s, background 0.2s; }
+    .primary-btn:active, .pill-btn:active, .icon-btn:active, .opt-btn:active, .filter-btn:active { transform: scale(0.96); }
 
-  <!-- 老師暫停講解遮罩 -->
-  <div id="pause-overlay" class="pause-overlay hidden">
-    <div style="font-size: 3rem; margin-bottom: 10px;">⏸️</div>
-    <h2 style="font-size: 1.6rem; margin-
+    /* 頂部控制列 */
+    .top-controls { position: fixed; top: 10px; right: 12px; z-index: 500; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .icon-btn { background: rgba(15, 23, 42, 0.85); border: 1.5px solid #475569; color: #f1f5f9; padding: 7px 13px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; backdrop-filter: blur(4px); }
+
+    /* 畫面切換架構 */
+    .screen { display: none; width: 100%; min-height: 100dvh; padding: 14px; }
+    .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+    /* 1. 大廳畫面 */
+    .lobby-card { background: rgba(30, 41, 59, 0.92); border: 1.5px solid #334155; border-radius: 24px; padding: 24px 20px; max-width: 680px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); margin-top: 28px; }
+    .badge { display: inline-block; background: rgba(14, 165, 233, 0.2); border: 1px solid #38bdf8; color: #7dd3fc; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: bold; margin-bottom: 8px; }
+    .lobby-card h1 { font-size: clamp(1.7rem, 5vw, 2.3rem); color: #f8fafc; letter-spacing: 1px; margin-bottom: 6px; text-shadow: 0 2px 10px rgba(56, 189, 248, 0.4); }
+    .subtitle { color: #cbd5e1; font-size: 0.92rem; line-height: 1.5; margin-bottom: 16px; }
+
+    .preview-stage { display: flex; align-items: center; justify-content: center; gap: 20px; background: rgba(15, 23, 42, 0.6); border-radius: 16px; padding: 12px; margin-bottom: 16px; border: 1px solid #334155; }
+    .preview-char { display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: bold; font-size: 0.9rem; }
+    .preview-char.blue { color: #38bdf8; }
+    .preview-char.red { color: #fb923c; }
+    .sprite-box { width: 64px; height: 64px; }
+    .vs-badge { font-size: 1.4rem; font-weight: 900; color: #fbbf24; font-style: italic; }
+
+    .settings-group { margin-bottom: 16px; }
+    .setting-label { display: block; font-size: 0.9rem; font-weight: bold; color: #e2e8f0; margin-bottom: 8px; }
+    .filter-pills, .option-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .filter-btn, .pill-btn { background: rgba(15, 23, 42, 0.75); border: 1.5px solid #475569; color: #cbd5e1; padding: 8px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; }
+    .filter-btn.active, .pill-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
+
+    .mode-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .primary-btn { border: none; border-radius: 16px; padding: 13px 14px; color: #fff; font-size: 1rem; font-weight: 800; line-height: 1.35; }
+    .primary-btn small { font-size: 0.78rem; font-weight: 500; opacity: 0.92; }
+    .blue-glow { background: linear-gradient(135deg, #0284c7, #2563eb); box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4); }
+    .red-glow { background: linear-gradient(135deg, #ea580c, #dc2626); box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4); }
+    .purple-glow { background: linear-gradient(135deg, #7e22ce, #4f46e5); box-shadow: 0 4px 15px rgba(126, 34, 206, 0.4); }
+
+    /* 2. 對戰主畫面 */
+    #battle-screen.active { justify-content: flex-start; padding-top: 46px; gap: 10px; }
+    .arena-stage { width: 100%; max-width: 1100px; height: 115px; background: linear-gradient(
