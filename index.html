@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>自然擂台賽 V3.3｜三年級康軒版自然對決</title>
-  <link rel="stylesheet" href="style.css?v=10" />
+  <title>自然擂台賽 V3.4｜三年級康軒版自然對決</title>
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
   <!-- 全域頂部控制列 -->
@@ -25,7 +25,7 @@
   <!-- 1. 開始大廳畫面 -->
   <div id="lobby-screen" class="screen active">
     <div class="lobby-card">
-      <div class="badge">康軒版三年級自然｜V3.3 穩定完整版</div>
+      <div class="badge">康軒版三年級自然｜V3.4 雙難度魔王版</div>
       <h1>⚡ 自然擂台賽 ⚡</h1>
       <p class="subtitle">讀懂題目再出手！答錯會「破防無法防禦」，2.5 秒內答對可「護盾彈反」！</p>
 
@@ -63,9 +63,9 @@
         </div>
       </div>
 
-      <!-- 模式選擇區 -->
+      <!-- 模式選擇區（雙人對戰＋單人雙難度） -->
       <div class="settings-group">
-        <label class="setting-label">🖥️ 選擇遊玩裝置模式：</label>
+        <label class="setting-label">🖥️ 選擇遊玩裝置與挑戰模式：</label>
         <div class="mode-buttons">
           <button type="button" id="start-board-mode" class="primary-btn blue-glow">
             🖥️ 教室大螢幕模式<br><small>雙人左右並排對決</small>
@@ -73,8 +73,11 @@
           <button type="button" id="start-ipad-mode" class="primary-btn red-glow">
             📱 iPad 同桌面對面<br><small>紅隊畫面自動旋轉 180°</small>
           </button>
-          <button type="button" id="start-solo-mode" class="primary-btn purple-glow">
-            🤖 單人練習模式<br><small>挑戰陪練火精靈</small>
+          <button type="button" id="start-solo-easy" class="primary-btn purple-glow">
+            🔥 單人：小火精靈<br><small>每 10 秒出招（適合練功）</small>
+          </button>
+          <button type="button" id="start-solo-boss" class="primary-btn" style="background: linear-gradient(135deg, #b91c1c, #7f1d1d); border: 1.5px solid #facc15; box-shadow: 0 4px 15px rgba(234, 179, 8, 0.35);">
+            👑 單人：火精靈王<br><small>每 6 秒狂攻（極限挑戰）</small>
           </button>
         </div>
       </div>
@@ -176,6 +179,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
