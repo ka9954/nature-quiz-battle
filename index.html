@@ -3,22 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>自然擂台賽 V2.0｜三年級康軒版自然對決</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>自然擂台賽 V3.0｜三年級康軒版自然對決</title>
+  <link rel="stylesheet" href="style.css?v=7" />
+  <style>
+    /* V3.0 新增專屬微調樣式（不影響原有版面） */
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
+    .filter-btn { background: rgba(15, 23, 42, 0.7); border: 1.5px solid #475569; color: #cbd5e1; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+    .filter-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: bold; box-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
+    .mode-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .purple-glow { background: linear-gradient(135deg, #7e22ce, #4f46e5); border: 1px solid #c084fc; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.35); }
+    .kw-highlight { color: #fde047; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+    .pause-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(6px); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; padding: 20px; }
+    .pause-overlay.hidden { display: none; }
+    .sweat-badge { position: absolute; top: -8px; right: -6px; font-size: 1.4rem; animation: pulseSweat 0.8s infinite alternate; }
+    .sweat-badge.hidden { display: none; }
+    @keyframes pulseSweat { from { transform: translateY(0) scale(0.9); } to { transform: translateY(4px) scale(1.15); } }
+    .wrong-review-box { margin-top: 14px; max-height: 210px; overflow-y: auto; background: rgba(15, 23, 42, 0.75); border: 1px solid #334155; border-radius: 12px; padding: 10px 14px; text-align: left; }
+    .wrong-review-title { font-size: 0.95rem; font-weight: bold; color: #fbbf24; margin-bottom: 8px; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+    .wrong-item { font-size: 0.85rem; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #334155; color: #e2e8f0; line-height: 1.4; }
+    .wrong-item:last-child { border-bottom: none; margin-bottom: 0; }
+    .wrong-ans-tag { color: #4ade80; font-weight: bold; }
+  </style>
 </head>
 <body>
   <!-- 全域頂部控制列 -->
   <div class="top-controls">
     <button id="btn-sound" class="icon-btn" title="音效開關">🔊 音效：開</button>
+    <button id="btn-pause" class="icon-btn hidden" title="老師暫停講解">⏸️ 暫停講解</button>
     <button id="btn-home" class="icon-btn hidden" title="返回大廳">🏠 回大廳</button>
+  </div>
+
+  <!-- 老師暫停講解遮罩 -->
+  <div id="pause-overlay" class="pause-overlay hidden">
+    <div style="font-size: 3rem; margin-bottom: 10px;">⏸️</div>
+    <h2 style="font-size: 1.6rem; margin-bottom: 8px; color: #38bdf8;">教師講解暫停中</h2>
+    <p style="color: #cbd5e1; margin-bottom: 20px;">計時與戰鬥音樂已凍結，講解完畢請點擊下方繼續對戰</p>
+    <button id="btn-resume" class="primary-btn blue-glow" style="padding: 12px 28px; font-size: 1.1rem;">▶️ 繼續對戰</button>
   </div>
 
   <!-- 1. 開始大廳畫面 -->
   <div id="lobby-screen" class="screen active">
     <div class="lobby-card">
-      <div class="badge">康軒版三年級自然｜V2.0 攻防進化版</div>
+      <div class="badge">康軒版三年級自然｜V3.0 教學進化版</div>
       <h1>⚡ 自然擂台賽 ⚡</h1>
-      <p class="subtitle">讀懂題目再出手！2.5 秒內答對可觸發「元素護盾彈反」！</p>
+      <p class="subtitle">讀懂題目再出手！答錯會「破防無法防禦」，2.5 秒內答對可「護盾彈反」！</p>
 
       <!-- 精靈對決預覽 -->
       <div class="preview-stage">
@@ -33,7 +61,18 @@
         </div>
       </div>
 
-      <!-- 設定區 -->
+      <!-- 單元活動篩選器 -->
+      <div class="settings-group">
+        <label class="setting-label">📘 選擇練習範圍（單元 3〈奇妙的空氣〉）：</label>
+        <div class="filter-pills" id="unit-filters">
+          <button class="filter-btn active" data-unit="ALL">🌟 全部綜合 (25題)</button>
+          <button class="filter-btn" data-unit="活動一">活動一：空氣在哪裡</button>
+          <button class="filter-btn" data-unit="活動二">活動二：壓縮與風</button>
+          <button class="filter-btn" data-unit="活動三">活動三：乾淨空氣</button>
+        </div>
+      </div>
+
+      <!-- 血量設定區 -->
       <div class="settings-group">
         <label class="setting-label">⏱️ 選擇對戰長度（血量）：</label>
         <div class="option-pills" id="hp-options">
@@ -43,14 +82,18 @@
         </div>
       </div>
 
+      <!-- 模式選擇區 -->
       <div class="settings-group">
         <label class="setting-label">🖥️ 選擇遊玩裝置模式：</label>
         <div class="mode-buttons">
           <button id="start-board-mode" class="primary-btn blue-glow">
-            🖥️ 教室大螢幕模式<br><small>左右並排並肩對決</small>
+            🖥️ 教室大螢幕模式<br><small>雙人左右並排對決</small>
           </button>
           <button id="start-ipad-mode" class="primary-btn red-glow">
             📱 iPad 同桌面對面<br><small>紅隊畫面自動旋轉 180°</small>
+          </button>
+          <button id="start-solo-mode" class="primary-btn purple-glow">
+            🤖 單人練習模式<br><small>挑戰自動出招火精靈</small>
           </button>
         </div>
       </div>
@@ -59,9 +102,9 @@
 
   <!-- 2. 對戰主畫面 -->
   <div id="battle-screen" class="screen">
-    <!-- 中央戰鬥舞台（顯示小精靈互動與飛行光束） -->
     <div class="arena-stage" id="arena-stage">
       <div class="fighter blue-fighter" id="fighter-blue">
+        <div class="sweat-badge hidden" id="sweat-blue">💦</div>
         <div class="shield-bubble" id="shield-blue">🛡️</div>
         <div class="sprite-container" id="sprite-blue"></div>
         <div class="floating-text" id="float-blue"></div>
@@ -73,13 +116,13 @@
       </div>
 
       <div class="fighter red-fighter" id="fighter-red">
+        <div class="sweat-badge hidden" id="sweat-red">💦</div>
         <div class="shield-bubble" id="shield-red">🛡️</div>
         <div class="sprite-container" id="sprite-red"></div>
         <div class="floating-text" id="float-red"></div>
       </div>
     </div>
 
-    <!-- 雙人答題區容器 -->
     <div class="players-container" id="players-container">
       <!-- 藍隊面板 -->
       <section class="player-panel blue-panel" id="panel-blue">
@@ -91,7 +134,6 @@
             </div>
             <span class="hp-text" id="hp-text-blue">200 / 200</span>
           </div>
-          <!-- 2.5秒防禦警示倒數條 -->
           <div class="parry-alert hidden" id="parry-alert-blue">
             <div class="parry-label">🛡️ 遭攻擊！2.5秒內答對可彈反！</div>
             <div class="parry-bar-bg"><div class="parry-bar-fill" id="parry-fill-blue"></div></div>
@@ -104,20 +146,19 @@
         </div>
 
         <div class="options-grid" id="options-blue"></div>
-        <div class="cooldown-overlay hidden" id="cd-blue">❄️ 猜錯冷卻中...</div>
+        <div class="cooldown-overlay hidden" id="cd-blue">❄️ 猜錯破防中（無法防禦）</div>
       </section>
 
       <!-- 紅隊面板 -->
       <section class="player-panel red-panel" id="panel-red">
         <header class="panel-header">
-          <div class="team-title">🔴 陽光火精靈 <span class="combo-tag" id="combo-red"></span></div>
+          <div class="team-title" id="red-team-title">🔴 陽光火精靈 <span class="combo-tag" id="combo-red"></span></div>
           <div class="hp-wrapper">
             <div class="hp-bar-bg">
               <div class="hp-bar-fill red-fill" id="hp-fill-red"></div>
             </div>
             <span class="hp-text" id="hp-text-red">200 / 200</span>
           </div>
-          <!-- 2.5秒防禦警示倒數條 -->
           <div class="parry-alert hidden" id="parry-alert-red">
             <div class="parry-label">🛡️ 遭攻擊！2.5秒內答對可彈反！</div>
             <div class="parry-bar-bg"><div class="parry-bar-fill" id="parry-fill-red"></div></div>
@@ -130,7 +171,7 @@
         </div>
 
         <div class="options-grid" id="options-red"></div>
-        <div class="cooldown-overlay hidden" id="cd-red">❄️ 猜錯冷卻中...</div>
+        <div class="cooldown-overlay hidden" id="cd-red">❄️ 猜錯破防中（無法防禦）</div>
       </section>
     </div>
   </div>
@@ -141,14 +182,21 @@
       <div class="trophy">🏆</div>
       <h2 id="winner-title">藍隊獲勝！</h2>
       <p id="winner-stats">精準讀題，成功守護自然能量！</p>
-      <div class="result-actions">
+
+      <!-- 本局錯題回顧清單 -->
+      <div class="wrong-review-box" id="wrong-review-box">
+        <div class="wrong-review-title">📝 本局錯題回顧（老師講解小幫手）</div>
+        <div id="wrong-review-list"></div>
+      </div>
+
+      <div class="result-actions" style="margin-top: 14px;">
         <button id="btn-rematch" class="primary-btn blue-glow">🔄 再戰一局</button>
         <button id="btn-back-lobby" class="pill-btn">🏠 返回大廳調整設定</button>
       </div>
     </div>
   </div>
 
-  <script src="questions.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="questions.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
