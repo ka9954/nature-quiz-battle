@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>自然擂台賽 V3.4｜三年級康軒版自然對決</title>
-  <link rel="stylesheet" href="style.css?v=11" />
+  <title>自然擂台賽 V3.5｜三年級康軒版自然對決</title>
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
   <!-- 全域頂部控制列 -->
@@ -25,7 +25,7 @@
   <!-- 1. 開始大廳畫面 -->
   <div id="lobby-screen" class="screen active">
     <div class="lobby-card">
-      <div class="badge">康軒版三年級自然｜V3.4 雙難度魔王版</div>
+      <div class="badge">康軒版三年級自然｜V3.5 雙單元完整進化版</div>
       <h1>⚡ 自然擂台賽 ⚡</h1>
       <p class="subtitle">讀懂題目再出手！答錯會「破防無法防禦」，2.5 秒內答對可「護盾彈反」！</p>
 
@@ -42,14 +42,16 @@
         </div>
       </div>
 
-      <!-- 單元活動篩選器 -->
+      <!-- 單元與活動篩選器 -->
       <div class="settings-group">
-        <label class="setting-label">📘 選擇練習範圍（單元 3〈奇妙的空氣〉）：</label>
+        <label class="setting-label">📘 選擇練習範圍（單元 3 & 單元 4）：</label>
         <div class="filter-pills" id="unit-filters">
-          <button type="button" class="filter-btn active" data-unit="ALL">🌟 全部綜合 (25題)</button>
-          <button type="button" class="filter-btn" data-unit="活動一">活動一：空氣在哪裡</button>
-          <button type="button" class="filter-btn" data-unit="活動二">活動二：壓縮與風</button>
-          <button type="button" class="filter-btn" data-unit="活動三">活動三：乾淨空氣</button>
+          <button type="button" class="filter-btn active" data-unit="ALL">🌟 3+4 綜合挑戰 (49題)</button>
+          <button type="button" class="filter-btn" data-unit="單元3">💨 單元3：奇妙的空氣 (25題)</button>
+          <button type="button" class="filter-btn" data-unit="單元4">🧪 單元4：廚房裡的科學 (24題)</button>
+          <button type="button" class="filter-btn" data-unit="U4-活動一">U4 活動一：辨認與溶解</button>
+          <button type="button" class="filter-btn" data-unit="U4-活動二">U4 活動二：溶解的量</button>
+          <button type="button" class="filter-btn" data-unit="U4-活動三">U4 活動三：水溶液酸鹼</button>
         </div>
       </div>
 
@@ -130,7 +132,7 @@
         </div>
 
         <div class="options-grid" id="options-blue"></div>
-        <div class="cooldown-overlay hidden" id="cd-blue">❄️ 猜錯破防中（無法防禦）</div>
+        <div class="cooldown-overlay hidden" id="cd-blue" style="flex-direction: column; text-align: center; padding: 14px; gap: 6px;"></div>
       </section>
 
       <!-- 紅隊面板 -->
@@ -149,13 +151,29 @@
           </div>
         </header>
 
+        <!-- 雙人對戰用題目區 -->
         <div class="question-box" id="q-box-red">
           <div class="q-unit" id="q-unit-red">單元載入中...</div>
           <div class="q-text" id="q-text-red">準備開始！</div>
         </div>
-
         <div class="options-grid" id="options-red"></div>
-        <div class="cooldown-overlay hidden" id="cd-red">❄️ 猜錯破防中（無法防禦）</div>
+
+        <!-- 單人模式專用：魔王蓄力與狀態看板（避免學生分心） -->
+        <div id="bot-status-panel" class="hidden" style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: rgba(15, 23, 42, 0.7); border-radius: 14px; padding: 18px; gap: 12px; border: 1px dashed rgba(251, 146, 60, 0.5);">
+          <div id="bot-status-icon" style="font-size: 2.6rem;">🔥</div>
+          <div id="bot-status-msg" style="font-size: 1.05rem; font-weight: bold; color: #fde047;">火精靈正在蓄力準備出招...</div>
+          <div style="width: 100%; max-width: 240px;">
+            <div style="font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px;">下次攻擊倒數蓄力</div>
+            <div style="width: 100%; height: 12px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid #475569;">
+              <div id="bot-charge-fill" style="height: 100%; width: 0%; background: linear-gradient(90deg, #f97316, #facc15);"></div>
+            </div>
+          </div>
+          <div style="font-size: 0.84rem; color: #94a3b8; line-height: 1.4;">
+            💡 小提示：專心看左邊題目即可！<br>在蓄力滿之前答對就能先發制人。
+          </div>
+        </div>
+
+        <div class="cooldown-overlay hidden" id="cd-red" style="flex-direction: column; text-align: center; padding: 14px; gap: 6px;"></div>
       </section>
     </div>
   </div>
@@ -179,6 +197,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
